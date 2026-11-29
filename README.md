@@ -15,13 +15,13 @@ sm.regui (or simply just call it *ReGui*) is a GUI library built on top of JsonG
 > [!IMPORTANT]
 > There may be more to than what's listed here, but this is the main list of things that need to be done.
 
-- [ ] Implement widget system
-    - [ ] Implement renderer
-    - [ ] Implement being able to create widget types out of pure code
-    - [ ] Inheritance system for widgets
+- [x] Implement widget system
+    - [x] Implement renderer
+    - [x] Implement being able to create widget types out of pure code
+    - [x] Inheritance system for widgets
 
 - [ ] Basic Widgets
-    - [ ] Widget
+    - [x] Frame
     - [ ] Label (inherits: `Widget`)
     - [ ] Button (inherits: `Label`)
     - [ ] Image (inherits: `Widget`)
@@ -30,8 +30,9 @@ sm.regui (or simply just call it *ReGui*) is a GUI library built on top of JsonG
 
 - [ ] Advanced Widgets
     - [ ] VideoWidget (inherits: `Widget`)
-    - [ ] RichTextBox (inherits: `TextBox`)
-    - [ ] RichEditBox (inherits: `RichTextBox`)
+    - [ ] RichTextBox* (inherits: `TextBox`)
+    - [ ] RichEditBox* (inherits: `RichTextBox`)
+    - [ ] TextEditorBox (inherits: `EditBox`)
 
 - [ ] UI Components
     - [ ] UIAspectRatioConstraint

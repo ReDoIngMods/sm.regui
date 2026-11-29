@@ -1,6 +1,40 @@
-local sm_regui_errorHandler_assertArgument = sm.regui.errorHandler.assertArgument
+TABLE_TO_METATABLE = TABLE_TO_METATABLE or class({__mode = "k"})()
 
-local tableToMetatable = {}
+rawtype = rawtype or type
+
+---
+---Returns the type of its only argument, coded as a string. The possible results of this function are `"nil"` (a string, not the value `nil`), `"number"`, `"string"`, `"boolean"`, `"table"`, `"function"`, `"thread"`, and `"userdata"`.
+---
+---
+---[View documents](command:extension.lua.doc?["en-us/51/manual.html/pdf-type"])
+---
+---@param v any
+---@return type type
+---@nodiscard
+function type(v)
+    local realType = rawtype(v)
+    if realType ~= "table" then
+        return realType
+    end
+    
+    local metatable = TABLE_TO_METATABLE[v]
+    return metatable and (metatable.__type or realType) or realType
+end
+
+rawenumType = rawenumType or enumType
+
+---Returns the type of an object as an enum integer. This includes standard Lua types and userdata types specific to this API.  
+---@param object any # The object instance.
+---@return integer # The object type.
+function enumType(object)
+    local realType = rawenumType(object)
+    if realType ~= 5 then
+        return realType
+    end
+
+    local metatable = TABLE_TO_METATABLE[object]
+    return metatable and (metatable.__type or realType) or realType
+end
 
 ---
 ---Sets the metatable for the given table. If `metatable` is `nil`, removes the metatable of the given table. If the original metatable has a `__metatable` field, raises an error.
@@ -12,158 +46,241 @@ local tableToMetatable = {}
 ---
 ---[View documents](command:extension.lua.doc?["en-us/51/manual.html/pdf-setmetatable"])
 ---
----@param tbl        table
+---@param table      table
 ---@param metatable? metatable|table
 ---@return table
-function setmetatable(tbl, metatable)
-    sm_regui_errorHandler_assertArgument(tbl, 1, "table", nil, true)
-    sm_regui_errorHandler_assertArgument(metatable, 2, {"table", "nil"}, nil, true)
+function setmetatable(table, metatable)
+    assert(rawtype(table) == "table", "bad argument #1 to 'setmetatable' (table expected, got " .. type(table) .. ")")
+    assert(metatable == nil or rawtype(metatable) == "table", "bad argument #2 to 'setmetatable' (table or nil expected, got " .. type(metatable) .. ")")
 
-    if not metatable then
-        local metatable = tableToMetatable[tbl]
-        if not metatable then
-            return tbl
+    local existing = TABLE_TO_METATABLE[table]
+    if metatable == nil then
+        if not existing then
+            return table
         end
 
-        assert(metatable.__metatable ~= nil, "cannot remove a protected metatable")
-        tableToMetatable[tbl] = nil
+        assert(existing.__metatable == nil, "cannot change a protected metatable")
 
-        return tbl
+        TABLE_TO_METATABLE[table] = nil
+        return table
     end
-    
-    local alreadyCreatedMetatable = tableToMetatable[tbl]
-    if alreadyCreatedMetatable then
-        assert(alreadyCreatedMetatable.__metatable ~= nil, "cannot change a protected metatable")
-        
-        for key, _ in pairs(alreadyCreatedMetatable) do
-            alreadyCreatedMetatable[key] = nil
-        end
-        
+
+    if existing then
+        assert(existing.__metatable == nil, "cannot change a protected metatable")
+
+        local newMetatable = {}
         for key, value in pairs(metatable) do
-            alreadyCreatedMetatable[key] = value
+            newMetatable[key] = value
         end
-        
-        return tbl
+
+        local keys = {}
+        for key in pairs(existing) do
+            keys[#keys + 1] = key
+        end
+
+        for _, key in ipairs(keys) do
+            existing[key] = nil
+        end
+
+        for key, value in pairs(newMetatable) do
+            existing[key] = value
+        end
+
+        return table
     end
-    
+
     local createdMetatable = class(metatable)
     createdMetatable.__index = metatable.__index
-    
+
     local output = createdMetatable()
-    tableToMetatable[output] = createdMetatable
-    
-    local old = createdMetatable.__newindex
+    TABLE_TO_METATABLE[output] = createdMetatable
+
+    local oldNewIndex = createdMetatable.__newindex
     createdMetatable.__newindex = nil
-    for key, value in pairs(tbl) do
+
+    for key, value in pairs(table) do
         output[key] = value
     end
-    createdMetatable.__newindex = old
+
+    createdMetatable.__newindex = oldNewIndex
+
     return output
 end
 
 ---
----If tbl does not have a metatable, returns nil. Otherwise, if the tbl's metatable has a __metatable field, returns the associated value. Otherwise, returns the metatable of the given tbl.
+---If object does not have a metatable, returns nil. Otherwise, if the object's metatable has a __metatable field, returns the associated value. Otherwise, returns the metatable of the given object.
 ---
 ---[View documents](command:extension.lua.doc?["en-us/51/manual.html/pdf-getmetatable"])
 ---
----@param tbl any
+---@param object any
 ---@return table metatable
 ---@nodiscard
-function getmetatable(tbl)
-    sm_regui_errorHandler_assertArgument(tbl, 1, "table", nil, true)
-    
-    local metatable = tableToMetatable[tbl]
-    if type(metatable) ~= "table" then
-        return metatable
+function getmetatable(object)
+    assert(rawtype(object) == "table", "bad argument #1 to 'getmetatable' (table expected, got " .. type(object) .. ")")
+
+    local metatable = TABLE_TO_METATABLE[object]
+    if not metatable then
+        return nil
     end
 
-    return metatable.__metatable or metatable
+    local protected = metatable.__metatable
+    if protected ~= nil then
+        return protected
+    end
+
+    return metatable
 end
 
 ---
----Gets the real value of `tbl[key]`, without invoking the `__index` metamethod.
+---Gets the real value of `table[index]`, without invoking the `__index` metamethod.
 ---
 ---[View documents](command:extension.lua.doc?["en-us/51/manual.html/pdf-rawget"])
 ---
----@param tbl table
----@param key any
+---@param table table
+---@param index any
 ---@return any
 ---@nodiscard
-function rawget(tbl, key)
-    sm_regui_errorHandler_assertArgument(tbl, 1, "table", nil, true)
-    sm_regui_errorHandler_assertArgument(key, 2, "string")
+function rawget(table, index)
+    assert(rawtype(table) == "table", "bad argument #1 to 'rawget' (table expected, got " .. type(table) .. ")")
 
-    local metatable = tableToMetatable[tbl]
+    assert(index ~= nil, "table index is nil")
+    assert(not (rawtype(index) == "number" and index ~= index), "table index is NaN")
+
+    local metatable = TABLE_TO_METATABLE[table]
     if not metatable then
-        return tbl[key]
+        return table[index]
     end
 
-    local old = metatable.__index
+    local oldIndex = metatable.__index
     metatable.__index = nil
-    local value = tbl[key]
-    metatable.__index = old
+    local success, value = pcall(function() return table[index] end)
+    metatable.__index = oldIndex
+
+    if not success then
+        error(value, 2)
+    end
 
     return value
 end
 
 ---
----Returns the length of the object `value`, without invoking the `__len` metamethod.
+---Returns the length of the object `v`, without invoking the `__len` metamethod.
 ---
 ---[View documents](command:extension.lua.doc?["en-us/51/manual.html/pdf-rawlen"])
 ---
----@param value table|string
+---@param v table|string
 ---@return integer len
 ---@nodiscard
-function rawlen(value)
-    sm_regui_errorHandler_assertArgument(value, 1, {"table", "string"}, nil, true)
+function rawlen(v)
+    local valueType = rawtype(v)
+    assert(valueType == "table" or valueType == "string", "bad argument #1 to 'rawlen' (table or string expected, got " .. type(v) .. ")")
 
-    -- We dont support metatable for strings
-    if type(value) == "string" then
-        return #value
+    if valueType == "string" then
+        return #v
     end
 
-    local metatable = tableToMetatable[value]
+    local metatable = TABLE_TO_METATABLE[v]
     if not metatable then
-        return value[key]
+        return #v
     end
 
-    local old = metatable.__len
+    local oldLen = metatable.__len
     metatable.__len = nil
-    local value = #value
-    metatable.__len = old
+    local success, length = pcall(function() return #v end)
+    metatable.__len = oldLen
 
-    return value
+    if not success then
+        error(length, 2)
+    end
+
+    return length
 end
 
 ---
----Sets the real value of `tbl[key]` to `value`, without using the `__newindex` metavalue. `tbl` must be a table, `key` any value different from `nil` and `NaN`, and `value` any Lua value.
+---Sets the real value of `table[index]` to `value`, without using the `__newindex` metavalue. `table` must be a table, `index` any value different from `nil` and `NaN`, and `value` any Lua value.
 ---This function returns `table`.
 ---
 ---
 ---[View documents](command:extension.lua.doc?["en-us/51/manual.html/pdf-rawset"])
 ---
----@param tbl table
----@param key any
+---@param table table
+---@param index any
 ---@param value any
 ---@return table
-function rawset(tbl, key, value)
-    sm_regui_errorHandler_assertArgument(tbl, 1, "table", nil, true)
-    sm_regui_errorHandler_assertArgument(key, 2, "string")
+function rawset(table, index, value)
+    assert(rawtype(table) == "table", "bad argument #1 to 'rawset' (table expected, got " .. type(table) .. ")")
 
-    local metatable = tableToMetatable[tbl]
+    assert(index ~= nil, "table index is nil")
+    assert(not (rawtype(index) == "number" and index ~= index), "table index is NaN")
+
+    local metatable = TABLE_TO_METATABLE[table]
     if not metatable then
-        tbl[key] = value
-        return tbl
+        table[index] = value
+        return table
     end
-    
-    local old = metatable.__newindex
+
+    local oldNewIndex = metatable.__newindex
     metatable.__newindex = nil
-    tbl[key] = value
-    metatable.__newindex = old
+    local success, err = pcall(function() table[index] = value end)
+    metatable.__newindex = oldNewIndex
 
-    return tbl
+    if not success then
+        error(err, 2)
+    end
+
+    return table
 end
 
-function __getmetatable_unsafe(tbl)
-    return tableToMetatable[tbl]
+---
+---Checks whether v1 is equal to v2, without invoking the `__eq` metamethod.
+---
+---[View documents](command:extension.lua.doc?["en-us/51/manual.html/pdf-rawequal"])
+---
+---@param v1 any
+---@param v2 any
+---@return boolean
+---@nodiscard
+function rawequal(v1, v2)
+    local mt1 = rawtype(v1) == "table" and TABLE_TO_METATABLE[v1]
+    local mt2 = rawtype(v2) == "table" and TABLE_TO_METATABLE[v2]
+
+    if not mt1 and not mt2 then
+        return v1 == v2
+    end
+
+    local oldEq1 = mt1 and mt1.__eq
+    local oldEq2 = mt2 and mt2 ~= mt1 and mt2.__eq
+
+    if mt1 then mt1.__eq = nil end
+    if mt2 and mt2 ~= mt1 then mt2.__eq = nil end
+
+    local success, result = pcall(function()
+        return v1 == v2
+    end)
+
+    if mt1 then mt1.__eq = oldEq1 end
+    if mt2 and mt2 ~= mt1 then mt2.__eq = oldEq2 end
+
+    if not success then
+        error(result, 2)
+    end
+
+    return result
 end
+
+sm.regui.type = type
+sm.regui.enumType = enumType
+
+MetaGenerator.defineFunction(sm.regui, {
+    name = "type",
+    description = "Like the global `type`, but returns the class name of an instance or an instance class instead of `\"table\"`.",
+    parameters = { { "v", "any" } },
+    returnType = "type"
+})
+
+MetaGenerator.defineFunction(sm.regui, {
+    name = "enumType",
+    description = "Like the global `enumType`, but understands the tables ReGui creates.",
+    parameters = { { "object", "any" } },
+    returnType = "integer"
+})

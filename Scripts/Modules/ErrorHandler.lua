@@ -1,251 +1,108 @@
-sm.regui.errorHandler = {}
+local error = error
+local assert = assert
+local type = type
+local ipairs = ipairs
 
 local math_floor = math.floor
+
 local table_concat = table.concat
-local string_find = string.find
-local string_sub = string.sub
-local math_min = math.min
+
 local string_format = string.format
 
-local function getRealType(value)
-    local luaType = type(value)
-    if luaType ~= "number" then
-        if luaType == "table" then
-            local meta = (__getmetatable_unsafe or getmetatable)(value)
-            if type(meta) == "table" and type(meta.__type) == "string" then
-                return meta.__type
+local sm_isServerMode = sm.isServerMode
+
+ErrorHandler = {}
+
+---@param funcName string
+---@param argument any
+---@param argumentIndex integer
+---@param expectedTypes string|string[]
+---@param level integer? The stack level of the error, counted from the caller of this function. Defaults to 2.
+function ErrorHandler.checkArgument(funcName, argument, argumentIndex, expectedTypes, level)
+    assert(type(funcName) == "string", "funcName must be a string")
+    assert(type(argumentIndex) == "number", "argumentIndex must be a number")
+    assert(type(expectedTypes) == "string" or type(expectedTypes) == "table", "expectedTypes must be a string or a table")
+
+    if type(expectedTypes) == "string" then
+        expectedTypes = { expectedTypes }
+    end
+
+    local value = argument
+    for _, expectedType in ipairs(expectedTypes) do
+        local isMatch = false
+        if expectedType == "integer" or expectedType == "number" then
+            if type(argument) == "number" then
+                if expectedType == "integer" then
+                    local oldArgument = argument
+                    argument = math_floor(argument)
+
+                    isMatch = argument == oldArgument
+                else
+                    isMatch = true
+                end
             end
-        end
-        
-        return luaType
-    end
-
-    if value ~= value then
-        return "nan"
-    end
-
-    if math_floor(value) == value then
-        return "integer"
-    end
-
-    return "number"
-end
-
----@param value any
----@param expected string|string[]
----@param enableRawTypeCheck boolean?
----@return boolean
-local function typeMatches(value, expected, enableRawTypeCheck)
-    local realType = getRealType(value)
-    if type(expected) == "table" then
-        for _, allowed in ipairs(expected) do
-            if allowed == "number" and realType == "integer" then
-                return true
-            end
-
-            if allowed == realType then
-                return true
-            end
-
-            if enableRawTypeCheck and allowed == type(value) then
-                return true
-            end
-        end
-
-        return false
-    end
-
-    if expected == "number" and realType == "integer" then
-        return true
-    end
-
-    if enableRawTypeCheck and expected == type(value) then
-        return true
-    end
-
-    return expected == realType
-end
-
-local function resolvePathValue(sourceTable, path)
-    local value = sourceTable
-    local pathIndex = 1
-
-    while pathIndex <= #path do
-        while pathIndex <= #path and string_sub(path, pathIndex, pathIndex) == "." do
-            pathIndex = pathIndex + 1
-        end
-
-        if pathIndex > #path then
-            break
-        end
-
-        if string_sub(path, pathIndex, pathIndex) == "[" then
-            local endBracket = string_find(path, "%]", pathIndex)
-            if not endBracket then
-                break
-            end
-
-            local indexStr = string_sub(path, pathIndex + 1, endBracket - 1)
-            local index = tonumber(indexStr)
-
-            value = value[index or indexStr]
-            pathIndex = endBracket + 1
         else
-            local nextDot = string_find(path, "%.", pathIndex)
-            local nextBracket = string_find(path, "%[", pathIndex)
+            isMatch = type(argument) == expectedType
+        end
 
-            local nextEnd = #path + 1
-
-            if nextDot then
-                nextEnd = math_min(nextEnd, nextDot)
-            end
-
-            if nextBracket then
-                nextEnd = math_min(nextEnd, nextBracket)
-            end
-
-            local key = string_sub(path, pathIndex, nextEnd - 1)
-
-            value = value[key]
-            pathIndex = nextEnd
+        if isMatch then
+            return value
         end
     end
 
-    return value
+    error(string_format("bad argument #%d to '%s' (%s expected, got %s)", argumentIndex, funcName, table_concat(expectedTypes, " or "), type(argument)), level or 2)
 end
 
----@param argumentIndex integer?
----@param expected string
----@param got string
----@return string
-local function makeArgumentError(argumentIndex, expected, got)
-    local gotStr = got and (", got " .. got) or ""
-    if type(argumentIndex) == "number" then
-        if argumentIndex == -1 then
-            return string_format("expected %s%s.", expected, gotStr)
-        end
+---@param funcName string
+---@param expectedEnvironment "server"|"client"
+---@param isCallback boolean?
+---@param level integer? The stack level of the error, counted from the caller of this function. Defaults to 2.
+function ErrorHandler.checkEnvironment(funcName, expectedEnvironment, isCallback, level)
+    assert(type(funcName) == "string", "funcName must be a string")
+    assert(expectedEnvironment == "server" or expectedEnvironment == "client", "expectedEnvironment must be 'server' or 'client'")
 
-        return string_format("Bad argument #%d: expected %s%s.", argumentIndex, expected, gotStr)
-    end
-
-    return string_format("Bad argument: expected %s%s.", expected, gotStr)
-end
-
----@param argument any
----@param argumentIndex integer
----@param expected string|string[]
----@param overwrite string|string[]
----@param enableRawTypeCheck boolean?
-function sm.regui.errorHandler.assertArgument(argument, argumentIndex, expected, overwrite, enableRawTypeCheck)
-    if typeMatches(argument, expected, enableRawTypeCheck) then
+    if expectedEnvironment == "server" == sm_isServerMode() then
         return
     end
 
-    local expectedStr
-    if type(expected) == "table" then
-        local displayNames = {}
-        for index, expectedType in ipairs(expected) do
-            displayNames[index] = (overwrite and overwrite[index]) or expectedType
-        end
-
-        expectedStr = table_concat(displayNames, ", ")
-    else
-        expectedStr = overwrite or expected
-    end
-
-    error(makeArgumentError(argumentIndex, expectedStr, GetRealType(argument)), 2)
+    local gotEnvironment = expectedEnvironment == "server" and "client" or "server"
+    error(string_format("Sandbox violation: calling %s function from %s%s.", expectedEnvironment, gotEnvironment, isCallback and "" or " callback"), level or 2)
 end
 
----@param sourceTable table
----@param argumentIndex integer
----@param path string
----@param expected string|string[]
----@param displayPath string
----@param overwrite string|string[]
----@param enableRawTypeCheck boolean?
-function sm.regui.errorHandler.assertTableValue(sourceTable, argumentIndex, path, expected, displayPath, overwrite, enableRawTypeCheck)
-    local value = ResolvePathValue(sourceTable, path)
+---@param funcName string
+---@param self table
+---@param expectedType string
+---@param level integer? The stack level of the error, counted from the caller of this function. Defaults to 2.
+function ErrorHandler.checkSelf(funcName, self, expectedType, level)
+    assert(type(funcName) == "string", "funcName must be a string")
+    assert(type(expectedType) == "string", "expectedType must be a string")
 
-    if TypeMatches(value, expected, enableRawTypeCheck) then
+    if rawtype(self) == "table" and self.__type == expectedType then
         return
     end
 
-    local expectedStr
-
-    if type(expected) == "table" then
-        local displayNames = {}
-        for index, expectedType in pairs(expected) do
-            displayNames[index] = (overwrite and overwrite[index]) or expectedType
-        end
-
-        expectedStr = table_concat(displayNames, ", ")
-    else
-        expectedStr = overwrite or expected
-    end
-
-    local message = makeArgumentError(argumentIndex, expectedStr, GetRealType(value))
-    error(string_format("'%s': %s", displayPath or path, message), 2)
+    local got = type(self) == "table" and tostring(self.__type) or type(self)
+    error(string_format("calling '%s' on bad self (%s expected, got %s)", funcName, expectedType, got), level or 2)
 end
 
----@param argument any
----@param argumentIndex integer
-function sm.regui.errorHandler.assertNotNaN(argument, argumentIndex)
-    if argument == argument then
-        return
-    end
-
-    if argumentIndex then
-        error(string_format("Bad argument #%d: value must not be NaN.", argumentIndex), 2)
-    else
-        error("Bad argument: value must not be NaN.", 2)
-    end
-end
-
+---@param funcName string
 ---@param condition boolean
----@param argumentIndex integer
+---@param argumentIndex integer?
 ---@param message string
-function sm.regui.errorHandler.assertCondition(condition, argumentIndex, message)
+---@param level integer? The stack level of the error, counted from the caller of this function. Defaults to 2.
+function ErrorHandler.checkCondition(funcName, condition, argumentIndex, message, level)
+    assert(type(funcName) == "string", "funcName must be a string")
+    assert(type(condition) == "boolean", "condition must be a boolean")
+    assert(argumentIndex == nil or type(argumentIndex) == "number", "argumentIndex must be a number or nil")
+    assert(message == nil or type(message) == "string", "message must be a string or nil")
+
     if condition then
         return
     end
 
     if argumentIndex then
-        error(string_format("Bad argument #%d: %s", argumentIndex, message), 2)
+        error(string_format("bad argument #%d to '%s' (%s)", argumentIndex, funcName, message), level or 2)
+    else
+        error(string_format("bad argument to '%s' (%s)", funcName, message), level or 2)
     end
-
-    error(string_format("Bad argument: %s", message), 2)
-end
-
-
----@param argument any
----@param argumentIndex integer
----@param checker fun(argument: any): boolean
----@param message string
-function sm.regui.errorHandler.assertValue(argument, argumentIndex, checker, message)
-    sm.regui.errorHandler.assertCondition(checker(argument), argumentIndex, message)
-end
-
----@param self table
----@param expected string
----@param hasMultipleArguments boolean
-function sm.regui.errorHandler.assertSelf(self, expected, hasMultipleArguments)
-    if type(self) == "table" and self.__type == expected then
-        return
-    end
-
-    local got = type(self) == "table" and tostring(self.__type) or getRealType(self)
-    error(string_format("Bad argument%s: expected %s instance, got %s.", hasMultipleArguments and " #1" or "", expected, got), 2)
-end
-
----@param expectsServer boolean
----@param isCallback boolean
-function sm.regui.errorHandler.assertEnvironment(expectsServer, isCallback)
-    if expectsServer == sm_isServerMode() then
-        return
-    end
-
-    local expectedEnvironment = expectsServer and "server" or "client"
-    local gotEnvironment = expectsServer and "client" or "server"
-
-    error(string_format("Sandbox violation: calling %s function from %s%s.", expectedEnvironment, gotEnvironment, isCallback and "" or " callback"), 2)
 end
