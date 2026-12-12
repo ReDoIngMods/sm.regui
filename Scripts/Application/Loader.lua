@@ -648,27 +648,36 @@ function LoaderClass:getHistoryState()
     return { canUndo = #history.undo > 0, canRedo = #history.redo > 0, canPaste = self.clipboard ~= nil }
 end
 
----Called when the user copies or cuts a widget. The widget with its descendants waits to be pasted.
----@param uniqueId Uuid The unique ID of the widget. The root cannot be copied.
+---Called when the user copies or cuts widgets. They wait, each with its descendants, to be pasted together.
+---@param uniqueIds Uuid[] The unique IDs of the widgets, none inside another. The root cannot be copied.
 ---@return boolean success
-function LoaderClass:copyWidget(uniqueId)
-    if not self.gui or self.gui.uniqueId == uniqueId then
+function LoaderClass:copyWidgets(uniqueIds)
+    if not self.gui or #uniqueIds == 0 then
         return false
     end
 
-    local widget = findInstance(self.gui, uniqueId)
-    if not widget then
-        return false
+    local clipboard = {}
+    for _, uniqueId in ipairs(uniqueIds) do
+        if self.gui.uniqueId == uniqueId then
+            return false
+        end
+
+        local widget = findInstance(self.gui, uniqueId)
+        if not widget then
+            return false
+        end
+
+        clipboard[#clipboard + 1] = snapshotInstance(widget)
     end
 
-    self.clipboard = snapshotInstance(widget)
+    self.clipboard = clipboard
     return true
 end
 
----Called when the user pastes. The copy is the last child of the parent and gets new unique IDs.
----@param parentUniqueId Uuid The unique ID of the widget that gets the copy.
----@return Uuid? uniqueId The unique ID of the copy, or nil if nothing was pasted.
-function LoaderClass:pasteWidget(parentUniqueId)
+---Called when the user pastes. The copies are the last children of the parent and get new unique IDs. One undo step.
+---@param parentUniqueId Uuid The unique ID of the widget that gets the copies.
+---@return Uuid[]? uniqueIds The unique IDs of the copies, or nil if nothing was pasted.
+function LoaderClass:pasteWidgets(parentUniqueId)
     if not self.gui or not self.clipboard then
         return nil
     end
@@ -679,22 +688,31 @@ function LoaderClass:pasteWidget(parentUniqueId)
     end
 
     local snapshot = snapshotInstance(self.gui)
-    local success, widget = pcall(function()
-        local data = self.clipboard
-        local copy = buildInstance(data, parent, false)
-        copy.name = getFreeName(parent, data.propertyValues.name or copy.name)
-        return copy
+    local success, copies = pcall(function()
+        local created = {}
+        for _, data in ipairs(self.clipboard) do
+            local copy = buildInstance(data, parent, false)
+            copy.name = getFreeName(parent, data.propertyValues.name or copy.name)
+            created[#created + 1] = copy
+        end
+
+        return created
     end)
 
     if not success then
-        print("Failed to paste: " .. tostring(widget))
+        print("Failed to paste: " .. tostring(copies))
         restoreSnapshot(self, snapshot)
         return nil
     end
 
+    local uniqueIds = {}
+    for _, copy in ipairs(copies) do
+        uniqueIds[#uniqueIds + 1] = copy.uniqueId
+    end
+
     commitChange(self, snapshot)
-    renderAfter(self.gui, "pasting " .. widget.name)
-    return widget.uniqueId
+    renderAfter(self.gui, "pasting " .. #uniqueIds .. " widget(s)")
+    return uniqueIds
 end
 
 ---Called when the user clicks the render view, to select what is drawn there.
