@@ -20,13 +20,18 @@ sm.regui (or simply just call it *ReGui*) is a GUI library built on top of JsonG
     - [x] Implement being able to create widget types out of pure code
     - [x] Inheritance system for widgets
 
-- [ ] Basic Widgets
+- [x] Basic Widgets
     - [x] Frame
-    - [ ] Label (inherits: `Widget`)
-    - [ ] Button (inherits: `Label`)
-    - [ ] Image (inherits: `Widget`)
-    - [ ] EditBox (inherits: `TextBox`)
-    - [ ] ProgressBar (inherits: `Widget`)
+    - [x] Label (inherits: `GuiObject`)
+    - [x] Button (inherits: `Label`)
+    - [x] Image (inherits: `GuiObject`)
+    - [x] EditBox (inherits: `Label`)
+    - [x] ProgressBar (inherits: `GuiObject`)
+    - [x] ScrollView (inherits: `GuiObject`)
+    - [x] HyperTextLine (inherits: `Label`)
+    - [x] HyperTextBox (inherits: `Label`)
+    - [x] Window (inherits: `Label`)
+    - [ ] EffectBox, PreviewBox, JsonContainerBox, HorizontalSliderBox (the game's own widgets)
 
 - [ ] Advanced Widgets
     - [ ] VideoWidget (inherits: `Widget`)
@@ -45,11 +50,11 @@ sm.regui (or simply just call it *ReGui*) is a GUI library built on top of JsonG
     - [ ] UIPadding
     - [ ] UIMargin
 
-- [ ] Layout System
-    - [ ] Create a compact version of .relayout to save space
+- [x] Layout System
+    - [x] Create a compact version of .relayout to save space
     - [x] Implement loading .relayout files
-    - [ ] Implement saving .relayout files
-    - [ ] Implement loading/saving raw JsonGui files
+    - [x] Implement saving .relayout files
+    - [x] Implement loading/saving raw JsonGui files
 
 - [ ] Rendering Pipelines
     - [ ] 3D Renderer (why the fuck not)

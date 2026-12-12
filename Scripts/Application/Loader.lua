@@ -1,10 +1,13 @@
 dofile("$CONTENT_DATA/Scripts/Library/LibraryLoader.lua")
+dofile("$CONTENT_DATA/Scripts/Application/LayoutFormats.lua")
 
 LoaderClass = class()
 
 local WIDGET_TYPE_NAMESPACE = sm.uuid.new("5b9d6f0e-3c1a-4e57-9a52-0f6c2d8e7a41")
 
 local BASE_TYPE_NAME = "ReGui.Instance"
+local TYPE_NAMESPACE = "ReGui"
+local RELAYOUT_VERSION = 3
 
 ---Maps the type names of an instance property to the type the editor shows it as.
 local PROPERTY_TYPES = {
@@ -184,6 +187,18 @@ local function getHistory(self)
     return self.history
 end
 
+---Gives the snapshot the version it stands for, and the layout a new one. Saving remembers a version; the layout is unsaved while it is another.
+---@param self table
+---@param snapshot table The layout from before the change.
+local function recordVersion(self, snapshot)
+    local current = self.currentVersion or 0
+    local nextVersion = self.nextVersion or 1
+
+    snapshot.version = current
+    self.currentVersion = nextVersion
+    self.nextVersion = nextVersion + 1
+end
+
 local function pushUndo(history, snapshot)
     history.undo[#history.undo + 1] = snapshot
     if #history.undo > MAX_UNDO_STEPS then
@@ -203,6 +218,7 @@ local function commitChange(self, snapshot)
         return
     end
 
+    recordVersion(self, snapshot)
     pushUndo(history, snapshot)
 end
 
@@ -284,6 +300,123 @@ local function getFreeName(parent, name)
     return stem .. number
 end
 
+---@param instanceClass InstanceClass
+---@param name string
+---@return table?
+local function findPropertyDefinition(instanceClass, name)
+    while instanceClass do
+        local definition = instanceClass.propertyDefinitions[name]
+        if definition then
+            return definition
+        end
+
+        instanceClass = instanceClass.baseClass
+    end
+
+    return nil
+end
+
+---Turns a property value into what a `.relayout` file holds; the reverse of what the layout loader reads.
+---@type table<string, fun(value: any): any>
+local VALUE_SERIALIZERS = {
+    UDim = function(value)
+        return { scale = value.scale, offset = value.offset }
+    end,
+    UDim2 = function(value)
+        return { x = { scale = value.x.scale, offset = value.x.offset }, y = { scale = value.y.scale, offset = value.y.offset } }
+    end,
+    Vector2 = function(value)
+        return { x = value.x, y = value.y }
+    end,
+    Color = function(value)
+        return { r = value.r, g = value.g, b = value.b, a = value.a }
+    end
+}
+
+---What a property of each class holds when the widget is new, as JSON text. A `.relayout` leaves such properties out.
+---@type table<string, table<string, string>>
+local defaultCache = {}
+
+---@param instance ReGui.Instance
+---@param name string
+---@param definition table
+---@param value any
+---@return any serialized
+local function serializeValue(definition, value)
+    local serialize
+    for _, typeName in ipairs(definition.types) do
+        serialize = serialize or VALUE_SERIALIZERS[typeName]
+    end
+
+    return serialize and serialize(value) or value
+end
+
+---@param instanceClass table
+---@return table<string, string>
+local function getDefaults(instanceClass)
+    local typeName = instanceClass.typename
+    if defaultCache[typeName] then
+        return defaultCache[typeName]
+    end
+
+    local defaults = {}
+    local fresh = sm.regui.instances.create(typeName)
+    for name, value in pairs(fresh.propertyValues) do
+        local definition = name ~= "name" and name ~= "parent" and findPropertyDefinition(instanceClass, name)
+        if definition then
+            defaults[name] = sm.json.writeJsonString({ serializeValue(definition, value) })
+        end
+    end
+
+    fresh:destroy()
+    defaultCache[typeName] = defaults
+
+    return defaults
+end
+
+---@param instance ReGui.Instance
+---@return table node
+local function serializeInstance(instance)
+    local properties = {}
+    local defaults = getDefaults(instance.instanceClass)
+    for name, value in pairs(instance.propertyValues) do
+        local definition = name ~= "name" and name ~= "parent" and findPropertyDefinition(instance.instanceClass, name)
+        if definition then
+            local serialized = serializeValue(definition, value)
+            if sm.json.writeJsonString({ serialized }) ~= defaults[name] then
+                properties[name] = serialized
+            end
+        end
+    end
+
+    local typeName = instance.instanceClass.typename
+    local node = {
+        type = typeName:gsub("^" .. TYPE_NAMESPACE .. "%.", ""),
+        name = instance.name,
+        properties = properties
+    }
+
+    if next(instance.customProperties) then
+        local customProperties = {}
+        for name, value in pairs(instance.customProperties) do
+            customProperties[name] = value
+        end
+
+        node.customProperties = customProperties
+    end
+
+    if #instance.childList > 0 then
+        local children = {}
+        for index, child in ipairs(instance.childList) do
+            children[index] = serializeInstance(child)
+        end
+
+        node.children = children
+    end
+
+    return node
+end
+
 ---Called when the editor is starting up.
 function LoaderClass:init()
     if self.gui then
@@ -308,17 +441,28 @@ function LoaderClass:tick()
 end
 
 ---Called when the editor wants to load a new layout
+---A `.relayout` is read as it is. A JsonGui `.gui` and a GuiInterface `.layout` are converted to one.
 ---@param layoutPath string The path to the layout file to load.
 ---@return boolean success Whether the layout was successfully loaded. If false, the editor will not load the layout.
 function LoaderClass:loadLayout(layoutPath)
-    local success, gui = pcall(sm.regui.createGuiFromLayout, layoutPath)
+    local success, gui = pcall(function()
+        return sm.regui.createGuiFromLayoutData(LayoutFormats.readAsRelayout(layoutPath), layoutPath)
+    end)
+
     if not success then
         print("Failed to create GUI from layout " .. layoutPath .. ": " .. gui)
         return false
     end
 
+    if self.gui then
+        self.gui:destroy()
+    end
+
     self.gui = gui
     self.history = nil
+    self.currentVersion = 0
+    self.nextVersion = 1
+    self.savedVersion = 0
     self.gui:render()
 
     return true
@@ -444,6 +588,104 @@ function LoaderClass:setWidgetProperty(uniqueId, propertyName, propertyValue)
     if not rendered then
         print("Failed to render after setting " .. propertyName .. ": " .. tostring(renderError))
     end
+
+    return true
+end
+
+---The type the editor shows a custom property as, or nil for a value it cannot edit.
+---@param value any
+---@return ReGuiEditor.CustomPropertyType?
+local function getCustomPropertyType(value)
+    local valueType = rawtype(value)
+    if valueType == "string" then
+        return "String"
+    elseif valueType == "number" then
+        return "Float"
+    elseif valueType == "boolean" then
+        return "Boolean"
+    end
+
+    return nil
+end
+
+---Called when the editor lists the custom properties of a widget: the JsonGui values that no property of its type covers.
+---A value that is a table, like `ContainerData`, comes as an `Object` that holds its JSON text, which the editor shows but cannot edit.
+---@param uniqueId Uuid The unique ID of the widget.
+---@return ReGuiEditor.CustomProperty[]? customProperties Sorted by name, or nil if the widget is not found or its type has no custom properties.
+function LoaderClass:getCustomProperties(uniqueId)
+    if not self.gui then
+        return nil
+    end
+
+    local instance = findInstance(self.gui, uniqueId)
+    if not instance or not instance.instanceClass.customPropertiesAllowed then
+        return nil
+    end
+
+    local output = {}
+    for name, value in pairs(instance.customProperties) do
+        local propertyType = getCustomPropertyType(value)
+        if propertyType then
+            output[#output + 1] = { name = name, type = propertyType, value = value }
+        else
+            output[#output + 1] = { name = name, type = "Object", value = sm.json.writeJsonString(value) }
+        end
+    end
+
+    table.sort(output, function(a, b)
+        return a.name < b.name
+    end)
+
+    return output
+end
+
+---Called when the editor adds or changes a custom property. The layout is rendered again afterwards.
+---@param uniqueId Uuid The unique ID of the widget.
+---@param name string The JsonGui key, like `NeedMouse` or `onClick`.
+---@param value string|number|boolean
+---@return boolean success False if the widget is not found, does not take custom properties or the name is not allowed.
+function LoaderClass:setCustomProperty(uniqueId, name, value)
+    if not self.gui or rawtype(name) ~= "string" or name == "" or getCustomPropertyType(value) == nil then
+        return false
+    end
+
+    local instance = findInstance(self.gui, uniqueId)
+    if not instance or not instance.instanceClass.customPropertiesAllowed then
+        return false
+    end
+
+    if instance.customProperties[name] == value then
+        return true
+    end
+
+    local snapshot = snapshotInstance(self.gui)
+    instance.customProperties[name] = value
+
+    commitChange(self, snapshot)
+    renderAfter(self.gui, "setting " .. name)
+
+    return true
+end
+
+---Called when the editor removes a custom property.
+---@param uniqueId Uuid The unique ID of the widget.
+---@param name string
+---@return boolean success False if the widget has no such custom property.
+function LoaderClass:removeCustomProperty(uniqueId, name)
+    if not self.gui then
+        return false
+    end
+
+    local instance = findInstance(self.gui, uniqueId)
+    if not instance or instance.customProperties[name] == nil then
+        return false
+    end
+
+    local snapshot = snapshotInstance(self.gui)
+    instance.customProperties[name] = nil
+
+    commitChange(self, snapshot)
+    renderAfter(self.gui, "removing " .. name)
 
     return true
 end
@@ -606,6 +848,7 @@ function LoaderClass:endChangeGroup()
     history.groupDepth = math.max(0, history.groupDepth - 1)
 
     if history.groupDepth == 0 and history.groupChanged and history.groupSnapshot then
+        recordVersion(self, history.groupSnapshot)
         pushUndo(history, history.groupSnapshot)
     end
 
@@ -623,8 +866,12 @@ function LoaderClass:undo()
         return false
     end
 
-    history.redo[#history.redo + 1] = snapshotInstance(self.gui)
+    local current = snapshotInstance(self.gui)
+    current.version = self.currentVersion or 0
+    history.redo[#history.redo + 1] = current
+
     restoreSnapshot(self, snapshot)
+    self.currentVersion = snapshot.version or 0
     return true
 end
 
@@ -636,16 +883,103 @@ function LoaderClass:redo()
         return false
     end
 
-    history.undo[#history.undo + 1] = snapshotInstance(self.gui)
+    local current = snapshotInstance(self.gui)
+    current.version = self.currentVersion or 0
+    history.undo[#history.undo + 1] = current
+
     restoreSnapshot(self, snapshot)
+    self.currentVersion = snapshot.version or 0
     return true
 end
 
 ---Called by the editor to enable its undo, redo and paste commands.
----@return { canUndo: boolean, canRedo: boolean, canPaste: boolean } state
+---@return { canUndo: boolean, canRedo: boolean, canPaste: boolean, isDirty: boolean } state
 function LoaderClass:getHistoryState()
     local history = getHistory(self)
-    return { canUndo = #history.undo > 0, canRedo = #history.redo > 0, canPaste = self.clipboard ~= nil }
+    return {
+        canUndo = #history.undo > 0,
+        canRedo = #history.redo > 0,
+        canPaste = self.clipboard ~= nil,
+        isDirty = (self.currentVersion or 0) ~= (self.savedVersion or 0)
+    }
+end
+
+---Called after the editor wrote the layout to a file: the layout counts as unchanged until the next change.
+function LoaderClass:markSaved()
+    self.savedVersion = self.currentVersion or 0
+end
+
+---Turns what the layout holds into the text of a file.
+---@param self table
+---@param path string The file the text is for.
+---@param format "relayout"|"jsongui"|"guiinterface"
+---@return string text
+local function serializeLayout(self, path, format)
+    if not self.gui then
+        error("No layout is loaded.", 0)
+    end
+
+    if format == "relayout" then
+        local data = {}
+        for index, child in ipairs(self.gui.childList) do
+            data[index] = serializeInstance(child)
+        end
+
+        return sm.json.writeJsonString({ version = RELAYOUT_VERSION, metadata = { filename = path }, data = data }, false)
+    end
+
+    local rendered = self.gui:render()
+
+    if format == "jsongui" then
+        return sm.json.writeJsonString(LayoutFormats.toJsonGui(rendered, self.gui), true)
+    end
+
+    if format == "guiinterface" then
+        return LayoutFormats.toGuiInterface(rendered)
+    end
+
+    error("Unknown layout format '" .. tostring(format) .. "'.", 0)
+end
+
+---Writes the layout to a file. Returns nothing when it worked, and the reason when it did not.
+---@param self table
+---@param path string
+---@param format string
+---@return string? errorMessage
+local function writeLayout(self, path, format)
+    local success, result = pcall(function()
+        reguieditor.fs.writeText(path, serializeLayout(self, path, format))
+    end)
+
+    if success then
+        return nil
+    end
+
+    -- The location Lua puts in front of a message means nothing to the user.
+    local message = tostring(result):gsub("^[^\n]-:%d+: ", "")
+    print("Failed to write " .. path .. ": " .. message)
+    return message
+end
+
+---Called when the user saves. The layout counts as unchanged afterwards.
+---@param path string The file to write.
+---@param format "relayout"|"jsongui"|"guiinterface" The format of the file.
+---@return string? errorMessage Nil when it worked.
+function LoaderClass:saveLayout(path, format)
+    local errorMessage = writeLayout(self, path, format)
+    if not errorMessage then
+        self:markSaved()
+    end
+
+    return errorMessage
+end
+
+---Called when the user exports. The layout stays as it is.
+---@param path string The file to write.
+---@param format "relayout"|"jsongui"|"guiinterface" The format of the file.
+---@return string? errorMessage Nil when it worked.
+function LoaderClass:exportLayout(path, format)
+    return writeLayout(self, path, format)
 end
 
 ---Called when the user copies or cuts widgets. They wait, each with its descendants, to be pasted together.

@@ -150,6 +150,20 @@
 ---@field typeDisplayName string Name of the type to show in the editor
 ---@field children ReGuiEditor.LayoutTreeNode[] List of child widgets
 
+-- Custom Properties --
+
+---@alias ReGuiEditor.CustomPropertyType
+---| "String"
+---| "Float"
+---| "Boolean"
+---| "Object" A table, like `ContainerData`. The editor shows its JSON and cannot edit it.
+
+---A JsonGui value of a widget that no property of its type covers, like `NeedMouse`.
+---@class ReGuiEditor.CustomProperty
+---@field name string The JsonGui key
+---@field type ReGuiEditor.CustomPropertyType
+---@field value string|number|boolean The value; the JSON text for an `Object`
+
 -- Widget Properties --
 
 ---@alias ReGuiEditor.WidgetPropertiesData string|string[]|integer|number|boolean|Color|ReGui.Vector2|Vec3|ReGui.UDim|ReGui.UDim2|string|string
