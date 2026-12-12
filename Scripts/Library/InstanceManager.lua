@@ -58,6 +58,7 @@ local function newInstanceClass(typeId, typeName, baseClass)
     local data = {}
     data.propertyDefinitions = {}
     data.fieldDefinitions = {}
+    data.methodDefinitions = {}
     data.typename = typeName
     data.description = ""
     data.baseClass = baseClass
@@ -97,6 +98,20 @@ end
 
 function InstanceClass.setDescription(self, description)
     self.description = description
+end
+
+---Writes a camelCase or PascalCase name in words: `anchorPoint` becomes `Anchor Point`.
+local function humanize(name)
+    local words = name:gsub("(%l)(%u)", "%1 %2"):gsub("(%u)(%u%l)", "%1 %2")
+    return words:sub(1, 1):upper() .. words:sub(2)
+end
+
+function InstanceClass.getDisplayName(self)
+    return rawget(self, "displayName") or humanize(self.typename:match("[^%.]+$"))
+end
+
+function InstanceClass.setDisplayName(self, displayName)
+    self.displayName = displayName
 end
 
 function InstanceClass.isParentable(self)
@@ -204,6 +219,15 @@ function InstanceClass:generateMeta()
         appendFunction(nil, getAccessorName("set", name), { { "value", types } })
     end
 
+    for _, name in ipairs(getSortedNames(self.methodDefinitions)) do
+        local definition = self.methodDefinitions[name]
+        MetaGenerator.appendFunction(lines, variableName, {
+            name = name,
+            description = definition.description,
+            returnType = definition.returnType
+        })
+    end
+
     return table.concat(lines, "\n")
 end
 
@@ -225,14 +249,15 @@ end
 
 -- BASE INSTANCE --
 
-local INSTANCE_FIELDS = { instanceClass = true, propertyValues = true, customProperties = true, childList = true, isDestroyed = true }
+local INSTANCE_FIELDS = { instanceClass = true, propertyValues = true, customProperties = true, childList = true, isDestroyed = true, uniqueId = true }
 
 local INSTANCE_FIELD_META = {
     { "instanceClass", "InstanceClass", "The class this instance was created from." },
     { "propertyValues", "table<string, any>", "The raw property values." },
     { "customProperties", "table<string, any>", "The raw custom properties." },
     { "childList", BASE_TYPE_NAME .. "[]", "The raw list of children." },
-    { "isDestroyed", "boolean", "Whether the instance is destroyed." }
+    { "isDestroyed", "boolean", "Whether the instance is destroyed." },
+    { "uniqueId", "Uuid", "Identifies the instance, for the editor. Never changes and is not shared with a clone." }
 }
 
 local baseProperties = {}
@@ -652,7 +677,7 @@ defineBaseFunction({
     end
 })
 
-function InstanceClass:defineProperty(name, types, description)
+function InstanceClass:defineProperty(name, types, description, displayName)
     ErrorHandler.checkCondition("defineProperty", name:match("^%l") ~= nil, 2,
         "The name '" .. name .. "' must be camelCase, starting with a lowercase letter.", 3)
 
@@ -670,9 +695,27 @@ function InstanceClass:defineProperty(name, types, description)
 
     self.propertyDefinitions[name] = {
         types = types,
-        description = description
+        description = description,
+        displayName = displayName or humanize(name)
     }
 
+    self.instanceMetatable = false
+
+    for _, instanceClass in pairs(InstanceManager.instanceClasses) do
+        if inheritsFrom(instanceClass, self.typename) then
+            instanceClass.instanceMetatable = false
+        end
+    end
+end
+
+
+function InstanceClass:defineMethod(name, func, description, returnType)
+    ErrorHandler.checkCondition("defineMethod", name:match("^%l") ~= nil, 2,
+        "The name '" .. name .. "' must be camelCase, starting with a lowercase letter.", 3)
+    ErrorHandler.checkCondition("defineMethod", not (INSTANCE_FIELDS[name] or baseProperties[name] or baseMembers[name]), 2,
+        "The name '" .. name .. "' is used by every instance.", 3)
+
+    self.methodDefinitions[name] = { func = func, description = description, returnType = returnType }
     self.instanceMetatable = false
 
     for _, instanceClass in pairs(InstanceManager.instanceClasses) do
@@ -741,6 +784,17 @@ local function createInstanceMetatable(instanceClass)
         properties[name] = { get = getterFunc, set = setterFunc }
     end
 
+    local ancestorClass = instanceClass
+    while ancestorClass do
+        for name, definition in pairs(ancestorClass.methodDefinitions) do
+            if members[name] == nil then
+                members[name] = definition.func
+            end
+        end
+
+        ancestorClass = ancestorClass.baseClass
+    end
+
     return {
         __type = typeName,
         __typeid = typeId,
@@ -788,7 +842,8 @@ function InstanceClass:createInstance()
         propertyValues = { name = className .. nameNumber },
         customProperties = {},
         childList = {},
-        isDestroyed = false
+        isDestroyed = false,
+        uniqueId = sm.uuid.generateRandom()
     }, self.instanceMetatable)
 
     self.onCreate(instance)
@@ -835,6 +890,16 @@ MetaGenerator.defineType(InstanceClass, {
             name = "setDescription",
             description = "Sets the description of the class.",
             parameters = { { "description", "string" } }
+        },
+        {
+            name = "getDisplayName",
+            description = "The name the editor shows for the class. Defaults to the class name in words, like `Gui Object` for `ReGui.GuiObject`.",
+            returnType = "string"
+        },
+        {
+            name = "setDisplayName",
+            description = "Sets the name the editor shows for the class.",
+            parameters = { { "displayName", "string" } }
         },
         {
             name = "isParentable",
@@ -898,7 +963,8 @@ MetaGenerator.defineType(InstanceClass, {
             parameters = {
                 { "name", "string" },
                 { "types", "string[]", "The type names a value may have." },
-                { "description", "string" }
+                { "description", "string" },
+                { "displayName?", "string", "The name the editor shows. Defaults to the name in words, like `Anchor Point` for `anchorPoint`." }
             }
         },
         {
@@ -908,6 +974,16 @@ MetaGenerator.defineType(InstanceClass, {
                 { "name", "string" },
                 { "typeName", "string" },
                 { "description", "string" }
+            }
+        },
+        {
+            name = "defineMethod",
+            description = "Adds a function that every instance of the class has. Its first argument is the instance.",
+            parameters = {
+                { "name", "string" },
+                { "func", "function" },
+                { "description?", "string" },
+                { "returnType?", "string", "The EmmyLua type the function returns." }
             }
         },
         {
@@ -933,13 +1009,6 @@ InstanceManager = InstanceManager or {
     idCounter = 50000,
     instanceClasses = {},
 }
-
----Runs the onInit of every class that has not run it yet.
-function InstanceManager.initializeClasses()
-    for _, instanceClass in pairs(InstanceManager.instanceClasses) do
-        initializeClass(instanceClass)
-    end
-end
 
 ---@param name string
 ---@param description? string
@@ -999,7 +1068,9 @@ end
 ---Returns the meta text of the instances and of every instance class. `MetaGenerator.generate` adds the namespace around it.
 ---@return string
 function InstanceManager.generateMeta()
-    InstanceManager.initializeClasses()
+    for _, instanceClass in pairs(InstanceManager.instanceClasses) do
+        initializeClass(instanceClass)
+    end
 
     local baseVariable = BASE_TYPE_NAME:gsub("%.", "_")
 
@@ -1099,6 +1170,11 @@ function sm.regui.instances.getClasses()
     local classes = {}
     for typeName, instanceClass in pairs(InstanceManager.instanceClasses) do
         classes[typeName] = instanceClass
+    end
+
+    -- A class sets its flags, like `creatable`, in `onInit`, so the caller must see them after it ran.
+    for _, instanceClass in pairs(classes) do
+        initializeClass(instanceClass)
     end
 
     return classes

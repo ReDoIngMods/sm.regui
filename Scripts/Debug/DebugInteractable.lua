@@ -4,16 +4,14 @@ DebugInteractableClass = class()
 -- CLIENT --
 
 function DebugInteractableClass:client_onCreate()
-    self.gui = sm.regui.createGui()
-    
-    local frame = self.gui:createFrame()
-    frame.position = sm.regui.UDim2.fromScale(0, 0)
-    frame.size = sm.regui.UDim2.fromScale(1, 1)
+    print("DebugInteractableClass:client_onCreate()")
+
 end
 
 function DebugInteractableClass:client_onInteract(character, state)
     if not state then return end
-
+    
+    self.gui = sm.regui.createGuiFromLayout("$CONTENT_DATA/Gui/test.relayout")
     self.gui:render()
 end
 

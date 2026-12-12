@@ -47,7 +47,7 @@ sm.regui (or simply just call it *ReGui*) is a GUI library built on top of JsonG
 
 - [ ] Layout System
     - [ ] Create a compact version of .relayout to save space
-    - [ ] Implement loading .relayout files
+    - [x] Implement loading .relayout files
     - [ ] Implement saving .relayout files
     - [ ] Implement loading/saving raw JsonGui files
 

@@ -1,0 +1,75 @@
+{
+    "version": 3,
+    "metadata": {
+        "filename": "Path/Gui/test.relayout",
+        "creationDate": "2024-06-19T12:00:00Z",
+        "author": "Your Name"
+    },
+    "data": [
+        {
+            "type": "Frame",
+            "name": "MainFrame",
+            "properties": {
+                "position": {
+                    "x": {
+                        "scale": 0.5,
+                        "offset": 0
+                    },
+                    "y": {
+                        "scale": 0.5,
+                        "offset": 0
+                    }
+                },
+                "size": {
+                    "width": {
+                        "scale": 0.5,
+                        "offset": 0
+                    },
+                    "height": {
+                        "scale": 0.5,
+                        "offset": 0
+                    }
+                },
+                "anchorPoint": {
+                    "x": 0.5,
+                    "y": 0.5
+                }
+            },
+            "customProperties": {
+                "Colour": "1 0 0 1"
+            },
+            "children": [
+                {
+                    "type": "Frame",
+                    "name": "ChildFrame",
+                    "properties": {
+                        "position": {
+                            "x": {
+                                "scale": 0.5,
+                                "offset": 0
+                            },
+                            "y": {
+                                "scale": 0.5,
+                                "offset": 0
+                            }
+                        },
+                        "size": {
+                            "width": {
+                                "scale": 0.5,
+                                "offset": 0
+                            },
+                            "height": {
+                                "scale": 0.5,
+                                "offset": 0
+                            }
+                        },
+                        "anchorPoint": {
+                            "x": 0.5,
+                            "y": 0.5
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -1,6 +1,4 @@
-local instances = sm.regui.instances
-
-local InterfaceClass = instances.defineClass("ReGui.ReGuiInterface", "Root interface that owns a JsonGui.")
+local InterfaceClass = sm.regui.instances.defineClass("ReGui.ReGuiInterface", "Root interface that owns a JsonGui.")
 
 function InterfaceClass:onInit()
     self:setParentable(false)
@@ -14,7 +12,6 @@ end
 
 function InterfaceClass:onRender(screenWidth, screenHeight, isRoot)
     local children = {}
-
     for _, child in ipairs(self:getChildren()) do
         children[#children + 1] = child.instanceClass.onRender(child, screenWidth, screenHeight, false)
     end
@@ -43,7 +40,7 @@ end
 ---Creates a root interface that owns a JsonGui.
 ---@return ReGui.ReGuiInterface
 function sm.regui.createGui()
-    return instances.create("ReGui.ReGuiInterface")
+    return sm.regui.instances.create("ReGui.ReGuiInterface")
 end
 
 MetaGenerator.defineFunction(sm.regui, {

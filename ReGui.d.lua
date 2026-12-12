@@ -1,4 +1,3 @@
----@meta
 ---@diagnostic disable
 
 -- NAMESPACE --
@@ -25,6 +24,12 @@ function ReGui.enumType(object) end
 ---Creates a root interface that owns a JsonGui. Shorthand for `sm.regui.instances.create("ReGui.ReGuiInterface")`.
 ---@return ReGui.ReGuiInterface
 function ReGui.createGui() end
+
+---Reads a `.relayout` file into a root interface that holds its widgets. Call `render` on it to draw it.
+---Throws if the file cannot be read, is not a version 3 layout, or has a widget with an unknown type or property.
+---@param path string The path of the file, like `$CONTENT_DATA/Gui/test.relayout`.
+---@return ReGui.ReGuiInterface
+function ReGui.createGuiFromLayout(path) end
 
 ---Returns the size of the window in 720 coords, like `sm.jsonGui.getViewSize`, but without rounding.
 ---@return number, number
@@ -252,6 +257,13 @@ function InstanceClass:defineProperty(name, types, description) end
 ---@param description string
 function InstanceClass:defineField(name, typeName, description) end
 
+---Adds a function that every instance of the class has. Its first argument is the instance.
+---@param name string
+---@param func function
+---@param description? string
+---@param returnType? string The EmmyLua type the function returns.
+function InstanceClass:defineMethod(name, func, description, returnType) end
+
 ---Creates an instance, without a parent, and calls `onCreate` on it.
 ---@return ReGui.Instance
 function InstanceClass:createInstance() end
@@ -427,3 +439,7 @@ function ReGui_GuiObject:setSize(value) end
 ---@class ReGui.ReGuiInterface : ReGui.Instance
 ---@field gui JsonGui The JsonGui the interface draws to.
 local ReGui_ReGuiInterface = {}
+
+---Returns the JsonGui layout generated from the interface and its descendants, without drawing it.
+---@return table
+function ReGui_ReGuiInterface:getGeneratedDOM() end

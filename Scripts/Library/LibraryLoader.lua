@@ -33,18 +33,9 @@ dofile("$CONTENT_DATA/Scripts/Library/InstanceManager.lua")
 dofile("$CONTENT_DATA/Scripts/Widgets/GuiObject.lua")
 dofile("$CONTENT_DATA/Scripts/Widgets/Frame.lua")
 dofile("$CONTENT_DATA/Scripts/Library/ReGuiInterface.lua")
-
-InstanceManager.initializeClasses()
+dofile("$CONTENT_DATA/Scripts/Library/LayoutLoader.lua")
 
 function sm.regui.getViewSize()
-    -- local screenWidth, screenHeight = sm.gui.getScreenSize()
-    -- local scale = (screenWidth / screenHeight) / (16 / 9)
-        
-    -- local viewWidth = 1280 * math.max(scale, 1)
-    -- local viewHeight = 720 * math.max(1 / scale, 1)
-    -- return viewWidth, viewHeight
-
-    -- TODO: Check if this is accurate, this looks to be the 1:1 game impl.
     local screenWidth, screenHeight = sm.gui.getScreenSize()
     local scale = 720.0 / screenHeight
 

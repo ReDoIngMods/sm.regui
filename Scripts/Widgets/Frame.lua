@@ -6,7 +6,7 @@ end
 
 function FrameClass:onCreate()
     FrameClass.super.onCreate(self)
-    
+
     self.propertyValues.skin = "WhiteSkin"
 end
 

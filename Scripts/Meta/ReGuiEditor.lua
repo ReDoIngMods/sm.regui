@@ -17,6 +17,7 @@
 ---A property of a widget in the ReGuiEditor. Properties are used to define the behavior and appearance of widgets in the editor.
 ---@class ReGuiEditor.Property
 ---@field name string Name of the property
+---@field displayName string Name of the property to show in the editor
 ---@field description string Description of the property
 ---@field type ReGuiEditor.PropertyType Type of the property
 
@@ -128,12 +129,14 @@
 ---A group of properties in the ReGuiEditor. Property groups are used to organize properties for widgets in the editor.
 ---@class ReGuiEditor.PropertyGroup
 ---@field name string Name of the property group
+---@field displayName string Name of the property group to show in the editor
 ---@field description string Description of the property group
 ---@field properties ReGuiEditor.Property[] List of properties in the group
 
 ---A widget type in the ReGuiEditor. Widget types are used to define the behavior and appearance of widgets in the editor.
 ---@class ReGuiEditor.WidgetInfo
 ---@field name string Name of the widget type
+---@field displayName string Name of the widget type to show in the editor
 ---@field description string Description of the widget type
 ---@field uniqueId Uuid Unique ID of the widget type
 ---@field properties ReGuiEditor.PropertyGroup[] List of property groups for the widget type
@@ -144,9 +147,10 @@
 ---@field name string Name of the widget
 ---@field uniqueId Uuid Unique ID of the widget
 ---@field type string Type of the widget
+---@field typeDisplayName string Name of the type to show in the editor
 ---@field children ReGuiEditor.LayoutTreeNode[] List of child widgets
 
 -- Widget Properties --
 
 ---@alias ReGuiEditor.WidgetPropertiesData string|string[]|integer|number|boolean|Color|ReGui.Vector2|Vec3|ReGui.UDim|ReGui.UDim2|string|string
----@alias ReGuiEditor.WidgetProperties table<string, ReGuiEditor.WidgetPropertiesData> Table of properties for the widget, where the key is the property name and the value is the property value
+---@alias ReGuiEditor.WidgetProperties table<string, table<string, ReGuiEditor.WidgetPropertiesData>> Property values grouped by the name of the class that defines them: group name, then property name, then property value
