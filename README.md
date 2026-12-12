@@ -56,6 +56,6 @@ sm.regui (or simply just call it *ReGui*) is a GUI library built on top of JsonG
     - [x] Implement saving .relayout files
     - [x] Implement loading/saving raw JsonGui files
 
-- [ ] Rendering Pipelines
+- [ ] Custom Gui rendering pipelines.
     - [ ] 3D Renderer (why the fuck not)
     - [ ] 2D Renderer
