@@ -99,17 +99,11 @@ function GuiObjectClass:onRender(parentWidth, parentHeight, isRoot)
         end
     end
 
-    if not self.visible or (placement and placement.visible == false) then
-        layout.Visible = false
-    end
+    -- Always written: a key that is left out keeps what the last render set, so turning it back on would not show.
+    layout.Visible = self.visible and not (placement and placement.visible == false)
+    layout.Enabled = self.enabled
 
-    if not self.enabled then
-        layout.Enabled = false
-    end
-
-    if self.alpha ~= 1 then
-        layout.Alpha = self.alpha
-    end
+    layout.Alpha = self.alpha
 
     if not isWhite(self.color) then
         layout.Colour = sm.regui.getGuiColor(self.color)
