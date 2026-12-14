@@ -1,9 +1,5 @@
 local PROTECTED_LAYOUT_KEYS = { x = true, y = true, width = true, height = true, Name = true, Childs = true, Anchor = true }
 
-local function isWhite(color)
-    return color.r == 1 and color.g == 1 and color.b == 1 and color.a == 1
-end
-
 ---Writes a colour the way a JsonGui layout wants it: four numbers from 0 to 1, like `"1 0.5 0 1"`.
 ---@param color Color
 ---@return string
@@ -105,9 +101,7 @@ function GuiObjectClass:onRender(parentWidth, parentHeight, isRoot)
 
     layout.Alpha = self.alpha
 
-    if not isWhite(self.color) then
-        layout.Colour = sm.regui.getGuiColor(self.color)
-    end
+    layout.Colour = sm.regui.getGuiColor(self.color)
 
     for name, value in pairs(self.customProperties) do
         if not PROTECTED_LAYOUT_KEYS[name] then
