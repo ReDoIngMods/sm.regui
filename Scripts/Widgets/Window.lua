@@ -26,9 +26,8 @@ end
 function WindowClass:onRender(parentWidth, parentHeight, isRoot)
     local layout = WindowClass.super.onRender(self, parentWidth, parentHeight, isRoot)
 
-    if not self.movable then
-        layout.Movable = false
-    end
+    -- The window template of the game starts out unmovable, so the value is always written.
+    layout.Movable = self.movable
 
     if self.snap then
         layout.Snap = true
