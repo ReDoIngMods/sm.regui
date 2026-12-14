@@ -449,6 +449,29 @@ function LoaderClass:tick()
 
 end
 
+---Called when the editor has no layout: starts an empty one, a root interface without children.
+---@return boolean success
+function LoaderClass:newLayout()
+    local success, gui = pcall(sm.regui.createGui)
+    if not success then
+        print("Failed to create an empty layout: " .. tostring(gui))
+        return false
+    end
+
+    if self.gui then
+        self.gui:destroy()
+    end
+
+    self.gui = gui
+    self.history = nil
+    self.currentVersion = 0
+    self.nextVersion = 1
+    self.savedVersion = 0
+    self.gui:render()
+
+    return true
+end
+
 ---Called when the editor wants to load a new layout
 ---A `.relayout` is read as it is. A JsonGui `.gui` and a GuiInterface `.layout` are converted to one.
 ---@param layoutPath string The path to the layout file to load.
