@@ -433,9 +433,23 @@ function LoaderClass:init()
     end
 end
 
----Called when the script reloads.
+---Called when the script reloads. The layout stays: its widgets are built again from the new scripts, with the same unique IDs, so the selection and the undo history survive.
 function LoaderClass:refresh()
-    self:init()
+    local old = self.gui
+    if not old then
+        return
+    end
+
+    local copied, snapshot = pcall(snapshotInstance, old)
+    local created, gui = pcall(sm.regui.createGui)
+    if not copied or not created then
+        print("Failed to keep the layout while the scripts reloaded: " .. tostring(copied and gui or snapshot))
+        return
+    end
+
+    self.gui = gui
+    restoreSnapshot(self, snapshot)
+    pcall(old.destroy, old)
 end
 
 ---Called when the editor is updating.
