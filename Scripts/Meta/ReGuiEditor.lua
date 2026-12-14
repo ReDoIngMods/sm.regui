@@ -157,7 +157,7 @@
 ---| "String"
 ---| "Float"
 ---| "Boolean"
----| "Object" A table, like `ContainerData`. The editor shows its JSON and cannot edit it.
+---| "Object" A table, like `ContainerData`. The editor edits it as JSON text; the Loader receives a table.
 
 ---A JsonGui value of a widget that no property of its type covers, like `NeedMouse`.
 ---@class ReGuiEditor.CustomProperty

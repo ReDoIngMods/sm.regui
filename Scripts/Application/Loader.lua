@@ -613,13 +613,55 @@ local function getCustomPropertyType(value)
         return "Float"
     elseif valueType == "boolean" then
         return "Boolean"
+    elseif valueType == "table" then
+        return "Object"
     end
 
     return nil
 end
 
+---@generic T
+---@param value T
+---@return T
+local function deepCopy(value)
+    if rawtype(value) ~= "table" then
+        return value
+    end
+
+    local copy = {}
+    for key, child in pairs(value) do
+        copy[key] = deepCopy(child)
+    end
+
+    return copy
+end
+
+---Whether two values are the same, comparing tables by their content.
+---@param left any
+---@param right any
+---@return boolean
+local function valuesEqual(left, right)
+    if rawtype(left) ~= "table" or rawtype(right) ~= "table" then
+        return left == right
+    end
+
+    for key, child in pairs(left) do
+        if not valuesEqual(child, right[key]) then
+            return false
+        end
+    end
+
+    for key in pairs(right) do
+        if left[key] == nil then
+            return false
+        end
+    end
+
+    return true
+end
+
 ---Called when the editor lists the custom properties of a widget: the JsonGui values that no property of its type covers.
----A value that is a table, like `ContainerData`, comes as an `Object` that holds its JSON text, which the editor shows but cannot edit.
+---A value that is a table, like `ContainerData`, comes as an `Object` that holds its JSON text.
 ---@param uniqueId Uuid The unique ID of the widget.
 ---@return ReGuiEditor.CustomProperty[]? customProperties Sorted by name, or nil if the widget is not found or its type has no custom properties.
 function LoaderClass:getCustomProperties(uniqueId)
@@ -635,10 +677,10 @@ function LoaderClass:getCustomProperties(uniqueId)
     local output = {}
     for name, value in pairs(instance.customProperties) do
         local propertyType = getCustomPropertyType(value)
-        if propertyType then
+        if propertyType == "Object" then
+            output[#output + 1] = { name = name, type = propertyType, value = sm.json.writeJsonString(value) }
+        elseif propertyType then
             output[#output + 1] = { name = name, type = propertyType, value = value }
-        else
-            output[#output + 1] = { name = name, type = "Object", value = sm.json.writeJsonString(value) }
         end
     end
 
@@ -652,7 +694,7 @@ end
 ---Called when the editor adds or changes a custom property. The layout is rendered again afterwards.
 ---@param uniqueId Uuid The unique ID of the widget.
 ---@param name string The JsonGui key, like `NeedMouse` or `onClick`.
----@param value string|number|boolean
+---@param value string|number|boolean|table A table is stored as a copy.
 ---@return boolean success False if the widget is not found, does not take custom properties or the name is not allowed.
 function LoaderClass:setCustomProperty(uniqueId, name, value)
     if not self.gui or rawtype(name) ~= "string" or name == "" or getCustomPropertyType(value) == nil then
@@ -664,12 +706,12 @@ function LoaderClass:setCustomProperty(uniqueId, name, value)
         return false
     end
 
-    if instance.customProperties[name] == value then
+    if valuesEqual(instance.customProperties[name], value) then
         return true
     end
 
     local snapshot = snapshotInstance(self.gui)
-    instance.customProperties[name] = value
+    instance.customProperties[name] = deepCopy(value)
 
     commitChange(self, snapshot)
     renderAfter(self.gui, "setting " .. name)
