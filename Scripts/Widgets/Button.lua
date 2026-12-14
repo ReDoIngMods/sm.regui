@@ -34,8 +34,8 @@ end
 function ButtonClass:onRender(parentWidth, parentHeight, isRoot)
     local layout = ButtonClass.super.onRender(self, parentWidth, parentHeight, isRoot)
 
-    if self.selected then
-        layout.StateSelected = true
+    if self.selected or self.changedProperties.selected then
+        layout.StateSelected = self.selected
     end
 
     for _, callback in ipairs(CALLBACKS) do

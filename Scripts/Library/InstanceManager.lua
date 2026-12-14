@@ -258,7 +258,7 @@ end
 
 -- BASE INSTANCE --
 
-local INSTANCE_FIELDS = { instanceClass = true, propertyValues = true, customProperties = true, childList = true, isDestroyed = true, uniqueId = true }
+local INSTANCE_FIELDS = { instanceClass = true, propertyValues = true, changedProperties = true, customProperties = true, childList = true, isDestroyed = true, uniqueId = true }
 
 local INSTANCE_FIELD_META = {
     { "instanceClass", "InstanceClass", "The class this instance was created from." },
@@ -508,6 +508,10 @@ defineBaseFunction({
                 end
             end
 
+            for name in pairs(original.changedProperties) do
+                copy.changedProperties[name] = true
+            end
+
             for name, value in pairs(original.customProperties) do
                 copy.customProperties[name] = copies[value] or value
             end
@@ -657,14 +661,15 @@ defineBaseFunction({
     name = "render",
     description = "Renders the instance and its descendants as a JsonGui layout, and draws it if the instance has a gui.\n"
         .. "Throws if the instance is destroyed.",
+    parameters = { { "force?", "boolean", "Apply every property again, even where the layout did not change. False when left out." } },
     returnType = "table",
-    func = function(instance)
+    func = function(instance, force)
         ErrorHandler.checkCondition("render", not instance.isDestroyed, 1, "The instance is destroyed.", 3)
 
         local viewWidth, viewHeight = sm.regui.getViewSize()
         local layout = instance.instanceClass.onRender(instance, viewWidth, viewHeight, true)
         if instance.gui then
-            instance.gui:render(layout)
+            instance.gui:render(layout, force == true)
         end
 
         return layout
@@ -821,6 +826,7 @@ local function createInstanceMetatable(instanceClass)
             for _, expectedType in ipairs(definition.types) do
                 if expectedType ~= "integer" and expectedType == valueType then
                     instance.propertyValues[name] = value
+                    instance.changedProperties[name] = true
                     return
                 end
             end
@@ -828,6 +834,7 @@ local function createInstanceMetatable(instanceClass)
             ErrorHandler.checkArgument(setterName, value, 2, definition.types, 3)
 
             instance.propertyValues[name] = value
+            instance.changedProperties[name] = true
         end
 
         members[getterName] = getterFunc
@@ -891,6 +898,7 @@ function InstanceClass:createInstance()
     local instance = setmetatable({
         instanceClass = self,
         propertyValues = { name = className .. nameNumber },
+        changedProperties = {}, -- The properties that were set once; a render writes them even at their default, so the change shows
         customProperties = {},
         childList = {},
         isDestroyed = false,

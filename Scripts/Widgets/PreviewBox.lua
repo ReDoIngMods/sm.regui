@@ -22,9 +22,12 @@ function PreviewBoxClass:onRender(parentWidth, parentHeight, isRoot)
     -- A preview needs the Canvas skin. Inline blueprint data is a custom property called `BlueprintPreview`.
     layout.Skin = "Canvas"
 
-    if self.itemPreview ~= "" then
+    local changed = self.changedProperties
+    if self.itemPreview ~= "" or changed.itemPreview then
         layout.ItemPreview = self.itemPreview
-    elseif self.blueprintPreviewPath ~= "" then
+    end
+
+    if self.itemPreview == "" and (self.blueprintPreviewPath ~= "" or changed.blueprintPreviewPath) then
         layout.BlueprintPreviewPath = self.blueprintPreviewPath
     end
 

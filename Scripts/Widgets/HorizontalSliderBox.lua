@@ -28,7 +28,7 @@ function SliderClass:onRender(parentWidth, parentHeight, isRoot)
     layout.SliderRange = math.floor(self.sliderRange)
     layout.SliderPosition = math.floor(self.sliderPosition)
 
-    if self.sliderRangeLimit > 0 then
+    if self.sliderRangeLimit > 0 or self.changedProperties.sliderRangeLimit then
         layout.SliderRangeLimit = math.floor(self.sliderRangeLimit)
     end
 

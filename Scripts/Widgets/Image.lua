@@ -26,11 +26,11 @@ function ImageClass:onRender(parentWidth, parentHeight, isRoot)
     local layout = ImageClass.super.onRender(self, parentWidth, parentHeight, isRoot)
     layout.Skin = self.skin
 
-    if self.image ~= "" then
+    if self.image ~= "" or self.changedProperties.image then
         layout.ImageTexture = self.image
     end
 
-    if self.imageResource ~= "" then
+    if self.imageResource ~= "" or self.changedProperties.imageResource then
         layout.ImageResource = self.imageResource
         layout.ImageGroup = self.imageGroup
         layout.ImageName = self.imageName

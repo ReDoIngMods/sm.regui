@@ -17,8 +17,8 @@ local function defineHyperText(name, description, widgetType)
         -- The widget lays its markup out itself.
         layout.TextAlign = nil
 
-        if self.centerContent then
-            layout.CenterContent = true
+        if self.centerContent or self.changedProperties.centerContent then
+            layout.CenterContent = self.centerContent
         end
 
         return layout

@@ -42,13 +42,15 @@ function EditBoxClass:onRender(parentWidth, parentHeight, isRoot)
         HeightFromText = self.heightFromText
     }
 
+    local changed = self.changedProperties
+    local flagProperties = { MultiLine = "multiLine", WordWrap = "wordWrap", HeightFromText = "heightFromText" }
     for key, enabled in pairs(flags) do
-        if enabled then
-            layout[key] = true
+        if enabled or changed[flagProperties[key] or ""] then
+            layout[key] = enabled
         end
     end
 
-    if self.maxTextLength > 0 then
+    if self.maxTextLength > 0 or changed.maxTextLength then
         layout.MaxTextLength = self.maxTextLength
     end
 

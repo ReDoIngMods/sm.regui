@@ -143,6 +143,11 @@ local function snapshotInstance(instance)
         customProperties[key] = value
     end
 
+    local changedProperties = {}
+    for key in pairs(instance.changedProperties) do
+        changedProperties[key] = true
+    end
+
     local children = {}
     for index, child in ipairs(instance.childList) do
         children[index] = snapshotInstance(child)
@@ -153,6 +158,7 @@ local function snapshotInstance(instance)
         uniqueId = instance.uniqueId,
         propertyValues = propertyValues,
         customProperties = customProperties,
+        changedProperties = changedProperties,
         children = children
     }
 end
@@ -171,6 +177,10 @@ local function buildInstance(data, parent, keepUniqueIds)
 
     for key, value in pairs(data.customProperties) do
         instance.customProperties[key] = value
+    end
+
+    for key in pairs(data.changedProperties) do
+        instance.changedProperties[key] = true
     end
 
     if keepUniqueIds then
@@ -235,7 +245,8 @@ end
 ---@param gui ReGui.ReGuiInterface
 ---@param action string What changed, for the message.
 local function renderAfter(gui, action)
-    local success, errorMessage = pcall(gui.render, gui)
+    -- Forced: the widgets get every property again, so what the layout says is what is drawn, whatever an earlier render left.
+    local success, errorMessage = pcall(gui.render, gui, true)
     if not success then
         print("Failed to render after " .. action .. ": " .. tostring(errorMessage))
     end
@@ -631,7 +642,7 @@ function LoaderClass:setWidgetProperty(uniqueId, propertyName, propertyValue)
 
     commitChange(self, snapshot)
 
-    local rendered, renderError = pcall(self.gui.render, self.gui)
+    local rendered, renderError = pcall(self.gui.render, self.gui, true)
     if not rendered then
         print("Failed to render after setting " .. propertyName .. ": " .. tostring(renderError))
     end

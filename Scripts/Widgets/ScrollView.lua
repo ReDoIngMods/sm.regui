@@ -22,8 +22,8 @@ function ScrollViewClass:onRender(parentWidth, parentHeight, isRoot)
     local layout = ScrollViewClass.super.onRender(self, parentWidth, parentHeight, isRoot)
     layout.Skin = self.skin
 
-    if self.bottomAnchored then
-        layout.BottomAnchored = true
+    if self.bottomAnchored or self.changedProperties.bottomAnchored then
+        layout.BottomAnchored = self.bottomAnchored
     end
 
     if self.layoutRule == "Grid" then

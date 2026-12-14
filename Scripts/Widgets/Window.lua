@@ -29,8 +29,8 @@ function WindowClass:onRender(parentWidth, parentHeight, isRoot)
     -- The window template of the game starts out unmovable, so the value is always written.
     layout.Movable = self.movable
 
-    if self.snap then
-        layout.Snap = true
+    if self.snap or self.changedProperties.snap then
+        layout.Snap = self.snap
     end
 
     layout.MinSize = string.format("%d %d", self.minSize.x, self.minSize.y)

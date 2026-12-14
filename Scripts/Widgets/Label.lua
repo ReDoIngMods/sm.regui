@@ -35,13 +35,14 @@ local function applyText(self, layout)
     layout.TextAlign = self.textAlign
     layout.TextColour = sm.regui.getGuiColor(self.textColor)
 
-    if self.textShadow then
-        layout.TextShadow = true
+    local changed = self.changedProperties
+    if self.textShadow or changed.textShadow then
+        layout.TextShadow = self.textShadow
         layout.TextShadowColour = sm.regui.getGuiColor(self.textShadowColor)
     end
 
-    if not self.localize then
-        layout.CaptionDisableReplacing = true
+    if not self.localize or changed.localize then
+        layout.CaptionDisableReplacing = not self.localize
     end
 end
 
