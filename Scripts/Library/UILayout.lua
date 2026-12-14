@@ -139,8 +139,11 @@ local ALIGNMENT_TO_LINE = { Left = "Start", Top = "Start", Center = "Center", Ri
 local function placeAbsolute(items, x0, y0, width, height, placements)
     for _, child in ipairs(items) do
         local childWidth, childHeight = resolveSize(child, width, height)
-        local positionX, positionY = child.position:resolve(width, height)
-        local marginLeft, marginTop = getMargin(child, width, height)
+        -- The margins on all four sides shrink the area the position is measured in, so a widget kept at the right or bottom stays clear of that edge.
+        local marginLeft, marginTop, marginRight, marginBottom = getMargin(child, width, height)
+        local areaWidth = math_max(0, width - marginLeft - marginRight)
+        local areaHeight = math_max(0, height - marginTop - marginBottom)
+        local positionX, positionY = child.position:resolve(areaWidth, areaHeight)
         local anchor = child.anchorPoint
 
         placements[child] = {
