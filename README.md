@@ -31,7 +31,7 @@ sm.regui (or simply just call it *ReGui*) is a GUI library built on top of JsonG
     - [x] HyperTextLine (inherits: `Label`)
     - [x] HyperTextBox (inherits: `Label`)
     - [x] Window (inherits: `Label`)
-    - [ ] EffectBox, PreviewBox, JsonContainerBox, HorizontalSliderBox (the game's own widgets)
+    - [x] EffectBox, PreviewBox, JsonContainerBox, HorizontalSliderBox (the game's own widgets, inherit: `GuiObject`)
 
 - [ ] Advanced Widgets
     - [ ] VideoWidget (inherits: `Widget`)
@@ -57,5 +57,5 @@ sm.regui (or simply just call it *ReGui*) is a GUI library built on top of JsonG
     - [x] Implement loading/saving raw JsonGui files
 
 - [ ] Custom Gui rendering pipelines.
-    - [ ] 3D Renderer (why the fuck not)
+    - [x] 3D Renderer (basic, on the GPU: boxes and the models of parts, no animation or skeletons)
     - [ ] 2D Renderer
