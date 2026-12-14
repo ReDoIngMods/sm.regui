@@ -20,6 +20,7 @@
 ---@field displayName string Name of the property to show in the editor
 ---@field description string Description of the property
 ---@field type ReGuiEditor.PropertyType Type of the property
+---@field options string[]? The values of an "Enum" property, as strings
 
 ---A property of type "String" in the ReGuiEditor. String properties are used to define text-based values for widgets in the editor.
 ---@class ReGuiEditor.Property.String : ReGuiEditor.Property

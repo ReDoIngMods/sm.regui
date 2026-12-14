@@ -11,10 +11,7 @@ function InterfaceClass:onCreate()
 end
 
 function InterfaceClass:onRender(screenWidth, screenHeight, isRoot)
-    local children = {}
-    for _, child in ipairs(self:getChildren()) do
-        children[#children + 1] = child.instanceClass.onRender(child, screenWidth, screenHeight, false)
-    end
+    local children = sm.regui.UILayout.renderChildren(self, screenWidth, screenHeight)
 
     local layout = {
         Type = "Widget",

@@ -69,6 +69,7 @@ local function newInstanceClass(typeId, typeName, baseClass)
 
     if not baseClass then
         data.parentable = true
+        data.childrenAllowed = true
         data.customPropertiesAllowed = true
     end
 
@@ -128,6 +129,14 @@ end
 
 function InstanceClass.setCreatable(self, creatable)
     self.creatable = creatable
+end
+
+function InstanceClass.areChildrenAllowed(self)
+    return self.childrenAllowed
+end
+
+function InstanceClass.setChildrenAllowed(self, allowed)
+    self.childrenAllowed = allowed
 end
 
 function InstanceClass.areCustomPropertiesAllowed(self)
@@ -436,6 +445,15 @@ defineBaseProperty({
                 "Instances of '" .. instance.instanceClass.typename .. "' cannot be parented.", 3)
             ErrorHandler.checkCondition("setParent", parent ~= instance and not isDescendant(parent, instance), 2,
                 "An instance cannot be parented to itself or to its descendant.", 3)
+            ErrorHandler.checkCondition("setParent", parent.instanceClass.childrenAllowed, 2,
+                "Instances of '" .. parent.instanceClass.typename .. "' cannot have children.", 3)
+
+            local canBeChildOf = instance.instanceClass.canBeChildOf
+            if canBeChildOf then
+                local isAccepted, reason = canBeChildOf(instance, parent)
+                ErrorHandler.checkCondition("setParent", isAccepted, 2,
+                    reason or "The parent does not accept this instance.", 3)
+            end
         end
 
         if oldParent then
@@ -696,9 +714,28 @@ function InstanceClass:defineProperty(name, types, description, displayName)
     self.propertyDefinitions[name] = {
         types = types,
         description = description,
-        displayName = displayName or humanize(name)
+        displayName = displayName or humanize(name),
+        options = nil
     }
 
+    self.instanceMetatable = false
+
+    for _, instanceClass in pairs(InstanceManager.instanceClasses) do
+        if inheritsFrom(instanceClass, self.typename) then
+            instanceClass.instanceMetatable = false
+        end
+    end
+end
+
+---Restricts a string property to a fixed list of values; the editor shows it as a drop-down.
+function InstanceClass:setPropertyOptions(name, options)
+    local definition = self.propertyDefinitions[name]
+    ErrorHandler.checkCondition("setPropertyOptions", definition ~= nil, 2,
+        "The property '" .. tostring(name) .. "' is not defined by '" .. self.typename .. "'.", 3)
+    ErrorHandler.checkCondition("setPropertyOptions", type(options) == "table" and #options > 0, 3,
+        "The options must be a non-empty array of strings.", 3)
+
+    definition.options = options
     self.instanceMetatable = false
 
     for _, instanceClass in pairs(InstanceManager.instanceClasses) do
@@ -767,6 +804,20 @@ local function createInstanceMetatable(instanceClass)
             ErrorHandler.checkSelf(setterName, instance, typeName, 3)
 
             local valueType = type(value)
+            local options = definition.options
+            if options and valueType == "string" then
+                local found = false
+                for _, option in ipairs(options) do
+                    if option == value then
+                        found = true
+                        break
+                    end
+                end
+
+                ErrorHandler.checkCondition(setterName, found, 2,
+                    name .. " must be one of: " .. table.concat(options, ", ") .. ".", 3)
+            end
+
             for _, expectedType in ipairs(definition.types) do
                 if expectedType ~= "integer" and expectedType == valueType then
                     instance.propertyValues[name] = value

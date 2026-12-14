@@ -33,6 +33,9 @@ function GuiObjectClass:onInit()
     self:defineProperty("alpha",       { "number"  }, "How opaque the widget is, from 0 (invisible) to 1.")
     self:defineProperty("color",       { "Color"   }, "The colour the widget is tinted with.")
     self:defineProperty("layoutRule",  { "string"  }, "How the children are placed: Absolute, Horizontal, Vertical, Grid, Center or HorizontalRight.")
+    self:defineProperty("layoutOrder", { "integer" }, "The place among its siblings when a layout component orders them: smaller comes first.")
+
+    self:setPropertyOptions("layoutRule", { "Absolute", "Horizontal", "Vertical", "Grid", "Center", "HorizontalRight" })
 end
 
 function GuiObjectClass:onCreate()
@@ -44,19 +47,31 @@ function GuiObjectClass:onCreate()
     self.propertyValues.alpha = 1
     self.propertyValues.color = sm.color.new(1, 1, 1, 1)
     self.propertyValues.layoutRule = "Absolute"
+    self.propertyValues.layoutOrder = 0
 end
 
 function GuiObjectClass:onRender(parentWidth, parentHeight, isRoot)
-    local width, height = self.size:resolve(parentWidth, parentHeight)
-    local anchorPoint = self.anchorPoint
+    local placement = self.layoutPlacement
+    self.layoutPlacement = nil
 
-    local x, y = self.position:resolve(parentWidth, parentHeight)
-    x = x - anchorPoint.x * width
-    y = y - anchorPoint.y * height
+    local x, y, width, height
+    if placement then
+        x, y, width, height = placement.x, placement.y, placement.width, placement.height
+    else
+        local UILayout = sm.regui.UILayout
+        width, height = UILayout.resolveSize(self, parentWidth, parentHeight)
+        local anchorPoint = self.anchorPoint
 
-    local children = {}
-    for _, child in ipairs(self:getChildren()) do
-        children[#children + 1] = child.instanceClass.onRender(child, width, height, false)
+        x, y = self.position:resolve(parentWidth, parentHeight)
+        x = x - anchorPoint.x * width
+        y = y - anchorPoint.y * height
+    end
+
+    local children = sm.regui.UILayout.renderChildren(self, width, height)
+
+    local layoutRule = self.layoutRule
+    if sm.regui.UILayout.hasLayoutComponent(self) then
+        layoutRule = "Absolute"
     end
 
     local instanceClass = self.instanceClass
@@ -69,7 +84,7 @@ function GuiObjectClass:onRender(parentWidth, parentHeight, isRoot)
         y = y,
         width = width,
         height = height,
-        LayoutRule = self.layoutRule
+        LayoutRule = layoutRule
     }
 
     -- A plain widget only holds its children. The other types are left as the game defaults them, unless the class says otherwise.
@@ -84,7 +99,7 @@ function GuiObjectClass:onRender(parentWidth, parentHeight, isRoot)
         end
     end
 
-    if not self.visible then
+    if not self.visible or (placement and placement.visible == false) then
         layout.Visible = false
     end
 

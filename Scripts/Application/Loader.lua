@@ -87,7 +87,16 @@ local function getPropertyGroups(instanceClass)
         for name, definition in pairs(class.propertyDefinitions) do
             local propertyType = getPropertyType(definition.types)
             if propertyType then
-                properties[#properties + 1] = { name = name, displayName = definition.displayName, description = definition.description, type = propertyType }
+                local property = { name = name, displayName = definition.displayName, description = definition.description, type = propertyType }
+                if definition.options then
+                    property.type = "Enum"
+                    property.options = {}
+                    for index, option in ipairs(definition.options) do
+                        property.options[index] = option
+                    end
+                end
+
+                properties[#properties + 1] = property
             end
         end
 
@@ -484,6 +493,7 @@ function LoaderClass:getLayoutTree()
         output.type = child.instanceClass.typename
         output.typeDisplayName = child.instanceClass:getDisplayName()
         output.name = child.name
+        output.allowsChildren = child.instanceClass.childrenAllowed ~= false
         output.children = {}
 
         for index, grandchild in ipairs(child:getChildren()) do
@@ -691,12 +701,40 @@ function LoaderClass:removeCustomProperty(uniqueId, name)
 end
 
 ---Called when the editor opens the create menu. Lists the types of widget that the user can create inside another widget.
----@return { type: string, displayName: string }[] widgetTypes The type name and the name to show for it, sorted by display name.
-function LoaderClass:getWidgetTypes()
+---@param parentUniqueId Uuid? When given, only the types the widget accepts as a new child are listed.
+---@return { type: string, displayName: string, category: string }[] widgetTypes The type name, the name to show for it and its category, sorted by display name.
+function LoaderClass:getWidgetTypes(parentUniqueId)
+    local parent
+    if parentUniqueId ~= nil then
+        parent = self.gui and findInstance(self.gui, parentUniqueId)
+        if not parent or not parent.instanceClass.childrenAllowed then
+            return {}
+        end
+    end
+
     local widgetTypes = {}
     for typeName, instanceClass in pairs(sm.regui.instances.getClasses()) do
         if instanceClass.creatable and instanceClass.parentable then
-            widgetTypes[#widgetTypes + 1] = { type = typeName, displayName = instanceClass:getDisplayName() }
+            local isComponent = instanceClass.isComponent == true
+            local isAccepted = true
+            if parent and isComponent then
+                for _, child in ipairs(parent:getChildren()) do
+                    local childClass = child.instanceClass
+                    if childClass.uniqueKind == instanceClass.uniqueKind
+                        or (instanceClass.layoutKind and childClass.layoutKind) then
+                        isAccepted = false
+                        break
+                    end
+                end
+            end
+
+            if isAccepted then
+                widgetTypes[#widgetTypes + 1] = {
+                    type = typeName,
+                    displayName = instanceClass:getDisplayName(),
+                    category = isComponent and "UI Components" or "Widgets"
+                }
+            end
         end
     end
 
