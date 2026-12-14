@@ -18,6 +18,14 @@ end
 print("Scrap Mechanic: " .. sm.version)
 print("ReGuiEditor detected: " .. (reguieditor and "true (" .. reguieditor.version .. ")" or "false"))
 
+-- The UI components need the editor to show enum properties.
+if reguieditor then
+    local major, minor = reguieditor.version:match("^(%d+)%.(%d+)")
+    if tonumber(major) == 0 and tonumber(minor) < 2 then
+        print("Warning: ReGuiEditor 0.2.0 or newer is needed for UI components, found " .. reguieditor.version .. ".")
+    end
+end
+
 sm.regui = type(sm.regui) == "table" and sm.regui or {}
 
 dofile("$CONTENT_DATA/Scripts/Library/MetaGenerator.lua")
