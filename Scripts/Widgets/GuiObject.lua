@@ -1,4 +1,12 @@
-local PROTECTED_LAYOUT_KEYS = { x = true, y = true, width = true, height = true, Name = true, Childs = true, Anchor = true }
+local PROTECTED_LAYOUT_KEYS = {
+    x = true,
+    y = true,
+    width = true,
+    height = true,
+    Name = true,
+    Childs = true,
+    Anchor = true
+}
 
 ---Writes a colour the way a JsonGui layout wants it: four numbers from 0 to 1, like `"1 0.5 0 1"`.
 ---@param color Color

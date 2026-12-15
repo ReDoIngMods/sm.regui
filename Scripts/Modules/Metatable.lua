@@ -16,14 +16,14 @@ function type(v)
     if realType ~= "table" then
         return realType
     end
-    
+
     local metatable = TABLE_TO_METATABLE[v]
     return metatable and (metatable.__type or realType) or realType
 end
 
 rawenumType = rawenumType or enumType
 
----Returns the type of an object as an enum integer. This includes standard Lua types and userdata types specific to this API.  
+---Returns the type of an object as an enum integer. This includes standard Lua types and userdata types specific to this API.
 ---@param object any # The object instance.
 ---@return integer # The object type.
 function enumType(object)

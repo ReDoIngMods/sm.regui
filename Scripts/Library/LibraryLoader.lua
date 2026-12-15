@@ -28,6 +28,7 @@ end
 
 sm.regui = type(sm.regui) == "table" and sm.regui or {}
 
+dofile("$CONTENT_DATA/Scripts/Library/Helpers.lua")
 dofile("$CONTENT_DATA/Scripts/Library/MetaGenerator.lua")
 
 local modules = sm.json.open("$CONTENT_DATA/Scripts/Modules/modules.json", true)

@@ -10,7 +10,7 @@ end
 
 function DebugInteractableClass:client_onInteract(character, state)
     if not state then return end
-    
+
     self.gui = sm.regui.createGuiFromLayout("$CONTENT_DATA/Gui/test.relayout")
     self.gui:render()
 end

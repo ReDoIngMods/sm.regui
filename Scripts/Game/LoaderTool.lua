@@ -11,7 +11,7 @@ end
 
 function LoaderToolClass:server_onRefresh()
     print("LoaderToolClass:server_onRefresh")
-    
+
     self:server_onCreate()
 end
 
