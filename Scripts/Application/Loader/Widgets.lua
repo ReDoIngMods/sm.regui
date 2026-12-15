@@ -7,6 +7,7 @@ local internal = LoaderClass.internal
 ---@return boolean found
 local function getNamePath(instance, target, path)
     path[#path + 1] = instance.name
+
     if instance == target then
         return true
     end
@@ -61,11 +62,12 @@ function LoaderClass:getWidgetTypes(parentUniqueId)
         if instanceClass.creatable and instanceClass.parentable then
             local isComponent = instanceClass.isComponent == true
             local isAccepted = true
+
             if parent and isComponent then
                 for _, child in ipairs(parent:getChildren()) do
                     local childClass = child.instanceClass
-                    if childClass.uniqueKind == instanceClass.uniqueKind
-                        or (instanceClass.layoutKind and childClass.layoutKind) then
+
+                    if childClass.uniqueKind == instanceClass.uniqueKind or (instanceClass.layoutKind and childClass.layoutKind) then
                         isAccepted = false
                         break
                     end
@@ -133,6 +135,7 @@ function LoaderClass:deleteWidget(uniqueId)
     end
 
     local name = widget.name
+
     local snapshot = internal.snapshotInstance(self.gui)
     local success, errorMessage = pcall(widget.destroy, widget)
     if not success then
@@ -169,7 +172,12 @@ function LoaderClass:getWidgetBounds(uniqueId)
         return nil
     end
 
-    return { x = x, y = y, width = width, height = height }
+    return {
+        x = x,
+        y = y,
+        width = width,
+        height = height
+    }
 end
 
 ---Called when the user drops a widget in the explorer. Gives it a new parent and a place among the children of that parent.
@@ -258,6 +266,7 @@ function LoaderClass:pasteWidgets(parentUniqueId)
         for _, data in ipairs(self.clipboard) do
             local copy = internal.buildInstance(data, parent, false)
             copy.name = getFreeName(parent, data.propertyValues.name or copy.name)
+
             created[#created + 1] = copy
         end
 
@@ -266,6 +275,7 @@ function LoaderClass:pasteWidgets(parentUniqueId)
 
     if not success then
         print("Failed to paste: " .. tostring(copies))
+
         internal.restoreSnapshot(self, snapshot)
         return nil
     end

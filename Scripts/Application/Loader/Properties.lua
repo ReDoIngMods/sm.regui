@@ -21,18 +21,23 @@ local VALUE_CONVERTERS = {
     Integer = function(value)
         return math.floor(value + 0.5)
     end,
+
     UDim = function(value)
         return sm.regui.UDim.new(value.scale, value.offset)
     end,
+
     UDim2 = function(value)
         return sm.regui.UDim2.new(value.x.scale, value.x.offset, value.y.scale, value.y.offset)
     end,
+
     Vector2 = function(value)
         return sm.regui.Vector2.new(value.x, value.y)
     end,
+
     Vector3 = function(value)
         return sm.vec3.new(value.x, value.y, value.z)
     end,
+
     Color = function(value)
         return sm.color.new(value.r, value.g, value.b, value.a)
     end
@@ -60,7 +65,9 @@ local function getPropertyGroups(instanceClass)
             name = internal.BASE_TYPE_NAME,
             displayName = "Instance",
             description = "Base type of every instance.",
-            properties = { { name = "name", displayName = "Name", description = "The name of the instance.", type = "String" } }
+            properties = {
+                { name = "name", displayName = "Name", description = "The name of the instance.", type = "String" }
+            }
         }
     }
 
@@ -76,13 +83,18 @@ local function getPropertyGroups(instanceClass)
         for name, definition in pairs(class.propertyDefinitions) do
             local propertyType = getPropertyType(definition.types)
             if propertyType then
-                local property = { name = name, displayName = definition.displayName, description = definition.description, type = propertyType }
+                local property = {
+                    name = name,
+                    displayName = definition.displayName,
+                    description = definition.description,
+                    type = propertyType
+                }
+
                 if definition.options then
                     property.type = "Enum"
                     property.options = {}
-                    for index, option in ipairs(definition.options) do
-                        property.options[index] = option
-                    end
+
+                    copyTableData(definition.options, property.options)
                 end
 
                 properties[#properties + 1] = property
@@ -91,7 +103,13 @@ local function getPropertyGroups(instanceClass)
 
         if #properties > 0 then
             table.sort(properties, function(a, b) return a.name < b.name end)
-            groups[#groups + 1] = { name = class.typename, displayName = class:getDisplayName(), description = class.description, properties = properties }
+
+            groups[#groups + 1] = {
+                name = class.typename,
+                displayName = class:getDisplayName(),
+                description = class.description,
+                properties = properties
+            }
         end
     end
 
@@ -212,22 +230,6 @@ local function getCustomPropertyType(value)
     return nil
 end
 
----@generic T
----@param value T
----@return T
-local function deepCopy(value)
-    if rawtype(value) ~= "table" then
-        return value
-    end
-
-    local copy = {}
-    for key, child in pairs(value) do
-        copy[key] = deepCopy(child)
-    end
-
-    return copy
-end
-
 ---Whether two values are the same, comparing tables by their content.
 ---@param left any
 ---@param right any
@@ -270,9 +272,17 @@ function LoaderClass:getCustomProperties(uniqueId)
     for name, value in pairs(instance.customProperties) do
         local propertyType = getCustomPropertyType(value)
         if propertyType == "Object" then
-            output[#output + 1] = { name = name, type = propertyType, value = sm.json.writeJsonString(value) }
+            output[#output + 1] = {
+                name = name,
+                type = propertyType,
+                value = sm.json.writeJsonString(value)
+            }
         elseif propertyType then
-            output[#output + 1] = { name = name, type = propertyType, value = value }
+            output[#output + 1] = {
+                name = name,
+                type = propertyType,
+                value = value
+            }
         end
     end
 

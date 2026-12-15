@@ -14,14 +14,10 @@ function internal.snapshotInstance(instance)
     end
 
     local customProperties = {}
-    for key, value in pairs(instance.customProperties) do
-        customProperties[key] = value
-    end
+    copyTableData(instance.customProperties, customProperties)
 
     local changedProperties = {}
-    for key in pairs(instance.changedProperties) do
-        changedProperties[key] = true
-    end
+    copyTableData(instance.changedProperties, changedProperties)
 
     local children = {}
     for index, child in ipairs(instance.childList) do
@@ -45,18 +41,9 @@ end
 ---@return ReGui.Instance
 function internal.buildInstance(data, parent, keepUniqueIds)
     local instance = sm.regui.instances.create(data.type)
-
-    for key, value in pairs(data.propertyValues) do
-        instance.propertyValues[key] = value
-    end
-
-    for key, value in pairs(data.customProperties) do
-        instance.customProperties[key] = value
-    end
-
-    for key in pairs(data.changedProperties) do
-        instance.changedProperties[key] = true
-    end
+    copyTableData(data.propertyValues, instance.propertyValues)
+    copyTableData(data.customProperties, instance.customProperties)
+    copyTableData(data.changedProperties, instance.changedProperties)
 
     if keepUniqueIds then
         instance.uniqueId = data.uniqueId
@@ -75,7 +62,13 @@ end
 ---@return { undo: table[], redo: table[], groupDepth: integer, groupSnapshot: table?, groupChanged: boolean }
 local function getHistory(self)
     if not self.history then
-        self.history = { undo = {}, redo = {}, groupDepth = 0, groupChanged = false }
+        self.history = {
+            undo = {},
+            redo = {},
+
+            groupDepth = 0,
+            groupChanged = false
+        }
     end
 
     return self.history
@@ -181,6 +174,7 @@ end
 ---@return boolean success Whether there was a change to undo.
 function LoaderClass:undo()
     local history = getHistory(self)
+
     local snapshot = table.remove(history.undo)
     if not snapshot or not self.gui then
         return false
@@ -191,6 +185,7 @@ function LoaderClass:undo()
     history.redo[#history.redo + 1] = current
 
     internal.restoreSnapshot(self, snapshot)
+
     self.currentVersion = snapshot.version or 0
     return true
 end
@@ -198,6 +193,7 @@ end
 ---@return boolean success Whether there was a change to redo.
 function LoaderClass:redo()
     local history = getHistory(self)
+
     local snapshot = table.remove(history.redo)
     if not snapshot or not self.gui then
         return false
@@ -216,10 +212,12 @@ end
 ---@return { canUndo: boolean, canRedo: boolean, canPaste: boolean, isDirty: boolean } state
 function LoaderClass:getHistoryState()
     local history = getHistory(self)
+
     return {
         canUndo = #history.undo > 0,
         canRedo = #history.redo > 0,
         canPaste = self.clipboard ~= nil,
+
         isDirty = (self.currentVersion or 0) ~= (self.savedVersion or 0)
     }
 end

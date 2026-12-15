@@ -20,25 +20,45 @@ end
 ---@type table<string, fun(value: any): any>
 local VALUE_SERIALIZERS = {
     UDim = function(value)
-        return { scale = value.scale, offset = value.offset }
+        return {
+            scale = value.scale,
+            offset = value.offset
+        }
     end,
+
     UDim2 = function(value)
-        return { x = { scale = value.x.scale, offset = value.x.offset }, y = { scale = value.y.scale, offset = value.y.offset } }
+        return {
+            x = {
+                scale = value.x.scale,
+                offset = value.x.offset
+            },
+            y = {
+                scale = value.y.scale,
+                offset = value.y.offset
+            }
+        }
     end,
+
     Vector2 = function(value)
-        return { x = value.x, y = value.y }
+        return {
+            x = value.x,
+            y = value.y
+        }
     end,
+
     Color = function(value)
-        return { r = value.r, g = value.g, b = value.b, a = value.a }
+        return {
+            r = value.r,
+            g = value.g,
+            b = value.b,
+            a = value.a
+        }
     end
 }
 
----What a property of each class holds when the widget is new, as JSON text. A `.relayout` leaves such properties out.
----@type table<string, table<string, string>>
+---@type table<string, table<string, string>> What a property of each class holds when the widget is new, as JSON text. A `.relayout` leaves such properties out.
 local defaultCache = {}
 
----@param instance ReGui.Instance
----@param name string
 ---@param definition table
 ---@param value any
 ---@return any serialized
@@ -90,6 +110,7 @@ local function serializeInstance(instance)
     end
 
     local typeName = instance.instanceClass.typename
+
     local node = {
         type = typeName:gsub("^" .. internal.TYPE_NAMESPACE .. "%.", ""),
         name = instance.name,
@@ -98,9 +119,7 @@ local function serializeInstance(instance)
 
     if next(instance.customProperties) then
         local customProperties = {}
-        for name, value in pairs(instance.customProperties) do
-            customProperties[name] = value
-        end
+        copyTableData(instance.customProperties, customProperties)
 
         node.customProperties = customProperties
     end
@@ -133,11 +152,16 @@ local function serializeLayout(self, path, format)
             data[index] = serializeInstance(child)
         end
 
-        return sm.json.writeJsonString({ version = internal.RELAYOUT_VERSION, metadata = { filename = path }, data = data }, false)
+        return sm.json.writeJsonString({
+            version = internal.RELAYOUT_VERSION,
+            metadata = {
+                filename = path
+            },
+            data = data
+        }, false)
     end
 
     local rendered = self.gui:render()
-
     if format == "jsongui" then
         return sm.json.writeJsonString(LayoutFormats.toJsonGui(rendered, self.gui), true)
     end
@@ -166,6 +190,7 @@ local function writeLayout(self, path, format)
     -- The location Lua puts in front of a message means nothing to the user.
     local message = tostring(result):gsub("^[^\n]-:%d+: ", "")
     print("Failed to write " .. path .. ": " .. message)
+
     return message
 end
 

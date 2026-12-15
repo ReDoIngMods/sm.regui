@@ -1,16 +1,14 @@
 dofile("$CONTENT_DATA/Scripts/Library/LibraryLoader.lua")
+
 dofile("$CONTENT_DATA/Scripts/Application/LayoutFormats.lua")
 
 LoaderClass = class()
-
 LoaderClass.internal = {}
+
 local internal = LoaderClass.internal
-
 internal.WIDGET_TYPE_NAMESPACE = sm.uuid.new("5b9d6f0e-3c1a-4e57-9a52-0f6c2d8e7a41")
-
-internal.BASE_TYPE_NAME = "ReGui.Instance"
-
 internal.TYPE_NAMESPACE = "ReGui"
+internal.BASE_TYPE_NAME = "ReGui.Instance"
 
 internal.RELAYOUT_VERSION = 3
 
@@ -54,6 +52,7 @@ function LoaderClass:refresh()
     end
 
     self.gui = gui
+
     internal.restoreSnapshot(self, snapshot)
     pcall(old.destroy, old)
 end
