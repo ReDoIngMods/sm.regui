@@ -1,16 +1,20 @@
-local FrameClass = sm.regui.instances.defineClass("ReGui.Frame", "A skinned widget container.", "ReGui.GuiObject")
+--- A skinned widget container.
+local FrameClass = sm.regui.instances.defineInstanceClass("ReGui.Frame", "ReGui.GuiObject")
 
+---@property skin MyGUI skin used to draw the frame.
 function FrameClass:onInit()
-    self:defineProperty("skin", { "string" }, "MyGUI skin used to draw the frame.")
+    self:defineProperty("skin", { "string" })
 end
 
-function FrameClass:onCreate()
+---@param self ReGui.Frame
+function FrameClass.onCreate(self)
     FrameClass.super.onCreate(self)
 
     self.propertyValues.skin = "WhiteSkin"
 end
 
-function FrameClass:onRender(parentWidth, parentHeight, isRoot)
+---@param self ReGui.Frame
+function FrameClass.onRender(self, parentWidth, parentHeight, isRoot)
     local layout = FrameClass.super.onRender(self, parentWidth, parentHeight, isRoot)
     layout.Skin = self.skin
 

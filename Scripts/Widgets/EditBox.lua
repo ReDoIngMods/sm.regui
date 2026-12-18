@@ -1,21 +1,34 @@
-local EditBoxClass = sm.regui.instances.defineClass("ReGui.EditBox", "A box of text that can be typed in, or a block of text that wraps.", "ReGui.Label")
-
+--- A box of text that can be typed in, or a block of text that wraps.
+local EditBoxClass = sm.regui.instances.defineInstanceClass("ReGui.EditBox", "ReGui.Label")
 EditBoxClass.widgetType = "EditBox"
-EditBoxClass.layoutDefaults = { NeedKey = false, NeedMouse = true }
+EditBoxClass.layoutDefaults = {
+    NeedKey = false,
+    NeedMouse = true
+}
 
+---@property readOnly       Whether the text can be selected but not changed.
+---@property static         Whether the box is plain text that cannot be selected, and sends no events.
+---@property password       Whether the text is shown as stars.
+---@property multiLine      Whether the text can have several lines.
+---@property wordWrap       Whether long lines wrap.
+---@property heightFromText Whether the height follows the wrapped text, instead of `size`.
+---@property maxTextLength  The most characters the text can have; 0 for no limit.
+---@property onTextEdit     Called with the name of the box and its text when the text changes.
+---@property onTextEnter    Called with the name of the box and its text when Enter is pressed.
 function EditBoxClass:onInit()
-    self:defineProperty("readOnly",       { "boolean" }, "Whether the text can be selected but not changed.")
-    self:defineProperty("static",         { "boolean" }, "Whether the box is plain text that cannot be selected, and sends no events.")
-    self:defineProperty("password",       { "boolean" }, "Whether the text is shown as stars.")
-    self:defineProperty("multiLine",      { "boolean" }, "Whether the text can have several lines.")
-    self:defineProperty("wordWrap",       { "boolean" }, "Whether long lines wrap.")
-    self:defineProperty("heightFromText", { "boolean" }, "Whether the height follows the wrapped text, instead of `size`.")
-    self:defineProperty("maxTextLength",  { "integer" }, "The most characters the text can have; 0 for no limit.")
-    self:defineProperty("onTextEdit",     { "string"  }, "Called with the name of the box and its text when the text changes.")
-    self:defineProperty("onTextEnter",    { "string"  }, "Called with the name of the box and its text when Enter is pressed.")
+    self:defineProperty("readOnly",       { "boolean" })
+    self:defineProperty("static",         { "boolean" })
+    self:defineProperty("password",       { "boolean" })
+    self:defineProperty("multiLine",      { "boolean" })
+    self:defineProperty("wordWrap",       { "boolean" })
+    self:defineProperty("heightFromText", { "boolean" })
+    self:defineProperty("maxTextLength",  { "integer" })
+    self:defineProperty("onTextEdit",     { "string"  })
+    self:defineProperty("onTextEnter",    { "string"  })
 end
 
-function EditBoxClass:onCreate()
+---@param self ReGui.EditBox
+function EditBoxClass.onCreate(self)
     EditBoxClass.super.onCreate(self)
 
     self.propertyValues.size = sm.regui.UDim2.fromOffset(200, 28)
@@ -30,7 +43,8 @@ function EditBoxClass:onCreate()
     self.propertyValues.maxTextLength = 0
 end
 
-function EditBoxClass:onRender(parentWidth, parentHeight, isRoot)
+---@param self ReGui.EditBox
+function EditBoxClass.onRender(self, parentWidth, parentHeight, isRoot)
     local layout = EditBoxClass.super.onRender(self, parentWidth, parentHeight, isRoot)
 
     local flags = {
@@ -54,13 +68,8 @@ function EditBoxClass:onRender(parentWidth, parentHeight, isRoot)
         layout.MaxTextLength = self.maxTextLength
     end
 
-    if self.onTextEdit ~= nil and self.onTextEdit ~= "" then
-        layout.onTextEdit = self.onTextEdit
-    end
-
-    if self.onTextEnter ~= nil and self.onTextEnter ~= "" then
-        layout.onTextEnter = self.onTextEnter
-    end
+    if self.onTextEdit  ~= nil and self.onTextEdit  ~= "" then layout.onTextEdit  = self.onTextEdit  end
+    if self.onTextEnter ~= nil and self.onTextEnter ~= "" then layout.onTextEnter = self.onTextEnter end
 
     return layout
 end

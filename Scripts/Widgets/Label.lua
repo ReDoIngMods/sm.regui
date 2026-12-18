@@ -1,20 +1,32 @@
-local LabelClass = sm.regui.instances.defineClass("ReGui.Label", "A widget that shows text.", "ReGui.GuiObject")
-
+--- A widget that shows text.
+local LabelClass = sm.regui.instances.defineInstanceClass("ReGui.Label", "ReGui.GuiObject")
 LabelClass.widgetType = "TextBox"
-LabelClass.layoutDefaults = { NeedMouse = false, NeedKey = false }
+LabelClass.layoutDefaults = {
+    NeedMouse = false,
+    NeedKey = false
+}
 
+---@property skin            MyGUI skin the text is drawn on.
+---@property text            The text. A `#{KEY}` is replaced by the translation of that key unless `localize` is off.
+---@property font            Name of the font, like `SM_Text` or `SM_HeaderTiny`.
+---@property textColor       Colour of the text.
+---@property textAlign       Where the text sits: Left, Center, Right, Top, Bottom, Top Left, HStretch and the other MyGUI alignments.
+---@property textShadow      Whether the text has a shadow.
+---@property textShadowColor Colour of the shadow.
+---@property localize        Whether `#{KEY}` in the text is replaced by a translation.
 function LabelClass:onInit()
-    self:defineProperty("skin",            { "string"  }, "MyGUI skin the text is drawn on.")
-    self:defineProperty("text",            { "string"  }, "The text. A `#{KEY}` is replaced by the translation of that key unless `localize` is off.")
-    self:defineProperty("font",            { "string"  }, "Name of the font, like `SM_Text` or `SM_HeaderTiny`.")
-    self:defineProperty("textColor",       { "Color"   }, "Colour of the text.")
-    self:defineProperty("textAlign",       { "string"  }, "Where the text sits: Left, Center, Right, Top, Bottom, Top Left, HStretch and the other MyGUI alignments.")
-    self:defineProperty("textShadow",      { "boolean" }, "Whether the text has a shadow.")
-    self:defineProperty("textShadowColor", { "Color"   }, "Colour of the shadow.")
-    self:defineProperty("localize",        { "boolean" }, "Whether `#{KEY}` in the text is replaced by a translation.")
+    self:defineProperty("skin",            { "string"  })
+    self:defineProperty("text",            { "string"  })
+    self:defineProperty("font",            { "string"  })
+    self:defineProperty("textColor",       { "Color"   })
+    self:defineProperty("textAlign",       { "string"  })
+    self:defineProperty("textShadow",      { "boolean" })
+    self:defineProperty("textShadowColor", { "Color"   })
+    self:defineProperty("localize",        { "boolean" })
 end
 
-function LabelClass:onCreate()
+---@param self ReGui.Label
+function LabelClass.onCreate(self)
     LabelClass.super.onCreate(self)
 
     self.propertyValues.size = sm.regui.UDim2.fromOffset(100, 20)
@@ -28,7 +40,9 @@ function LabelClass:onCreate()
     self.propertyValues.localize = true
 end
 
-local function applyText(self, layout)
+---@param self ReGui.Label
+function LabelClass.onRender(self, parentWidth, parentHeight, isRoot)
+    local layout = LabelClass.super.onRender(self, parentWidth, parentHeight, isRoot)
     layout.Skin = self.skin
     layout.Caption = self.text
     layout.FontName = self.font
@@ -44,11 +58,6 @@ local function applyText(self, layout)
     if not self.localize or changed.localize then
         layout.CaptionDisableReplacing = not self.localize
     end
-end
-
-function LabelClass:onRender(parentWidth, parentHeight, isRoot)
-    local layout = LabelClass.super.onRender(self, parentWidth, parentHeight, isRoot)
-    applyText(self, layout)
 
     return layout
 end

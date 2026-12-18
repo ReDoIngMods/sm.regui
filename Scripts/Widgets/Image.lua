@@ -1,18 +1,28 @@
-local ImageClass = sm.regui.instances.defineClass("ReGui.Image", "A widget that shows a picture.", "ReGui.GuiObject")
-
+--- A widget that shows a picture.
+local ImageClass = sm.regui.instances.defineInstanceClass("ReGui.Image", "ReGui.GuiObject")
 ImageClass.widgetType = "ImageBox"
-ImageClass.layoutDefaults = { NeedMouse = false, NeedKey = false }
+ImageClass.layoutDefaults = {
+    NeedMouse = false,
+    NeedKey = false
+}
 
+---@property skin          MyGUI skin the picture is drawn with.
+---@property image         Path of the picture, relative to the GUI image folders, like `gui_icon_popup_alert.png`.
+---@property imageResource Name of an image resource set, like `ItemIconsSetSurvival0`. Used with `imageGroup` and `imageName`.
+---@property imageGroup    Group in the resource set, like `ItemIcons`.
+---@property imageName     Picture in the group, like the uuid of an item.
+---@property onClick       Called with the name of the image when it is clicked. The image then takes the mouse.
 function ImageClass:onInit()
-    self:defineProperty("skin",          { "string" }, "MyGUI skin the picture is drawn with.")
-    self:defineProperty("image",         { "string" }, "Path of the picture, relative to the GUI image folders, like `gui_icon_popup_alert.png`.")
-    self:defineProperty("imageResource", { "string" }, "Name of an image resource set, like `ItemIconsSetSurvival0`. Used with `imageGroup` and `imageName`.")
-    self:defineProperty("imageGroup",    { "string" }, "Group in the resource set, like `ItemIcons`.")
-    self:defineProperty("imageName",     { "string" }, "Picture in the group, like the uuid of an item.")
-    self:defineProperty("onClick",       { "string" }, "Called with the name of the image when it is clicked. The image then takes the mouse.")
+    self:defineProperty("skin",          { "string" })
+    self:defineProperty("image",         { "string" })
+    self:defineProperty("imageResource", { "string" })
+    self:defineProperty("imageGroup",    { "string" })
+    self:defineProperty("imageName",     { "string" })
+    self:defineProperty("onClick",       { "string" })
 end
 
-function ImageClass:onCreate()
+---@param self ReGui.Image
+function ImageClass.onCreate(self)
     ImageClass.super.onCreate(self)
 
     self.propertyValues.skin = "ImageBox"
@@ -22,7 +32,8 @@ function ImageClass:onCreate()
     self.propertyValues.imageName = ""
 end
 
-function ImageClass:onRender(parentWidth, parentHeight, isRoot)
+---@param self ReGui.Image
+function ImageClass.onRender(self, parentWidth, parentHeight, isRoot)
     local layout = ImageClass.super.onRender(self, parentWidth, parentHeight, isRoot)
     layout.Skin = self.skin
 

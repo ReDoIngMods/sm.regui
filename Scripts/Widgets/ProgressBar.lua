@@ -1,14 +1,21 @@
-local ProgressBarClass = sm.regui.instances.defineClass("ReGui.ProgressBar", "A bar that fills from the left.", "ReGui.GuiObject")
+--- A bar that fills from the left.
+local ProgressBarClass = sm.regui.instances.defineInstanceClass("ReGui.ProgressBar", "ReGui.GuiObject")
+ProgressBarClass.layoutDefaults = {
+    NeedMouse = false,
+    NeedKey = false
+}
 
-ProgressBarClass.layoutDefaults = { NeedMouse = false, NeedKey = false }
-
+---@property progress       How much of the bar is filled, from 0 to 1.
+---@property backgroundSkin MyGUI skin of the bar behind the fill.
+---@property fillSkin       MyGUI skin of the fill.
 function ProgressBarClass:onInit()
-    self:defineProperty("progress",       { "number" }, "How much of the bar is filled, from 0 to 1.")
-    self:defineProperty("backgroundSkin", { "string" }, "MyGUI skin of the bar behind the fill.")
-    self:defineProperty("fillSkin",       { "string" }, "MyGUI skin of the fill.")
+    self:defineProperty("progress",       { "number" })
+    self:defineProperty("backgroundSkin", { "string" })
+    self:defineProperty("fillSkin",       { "string" })
 end
 
-function ProgressBarClass:onCreate()
+---@param self ReGui.ProgressBar
+function ProgressBarClass.onCreate(self)
     ProgressBarClass.super.onCreate(self)
 
     self.propertyValues.size = sm.regui.UDim2.fromOffset(360, 24)
@@ -17,7 +24,8 @@ function ProgressBarClass:onCreate()
     self.propertyValues.fillSkin = "DressbotProgress"
 end
 
-function ProgressBarClass:onRender(parentWidth, parentHeight, isRoot)
+---@param self ReGui.ProgressBar
+function ProgressBarClass.onRender(self, parentWidth, parentHeight, isRoot)
     local layout = ProgressBarClass.super.onRender(self, parentWidth, parentHeight, isRoot)
     layout.Skin = "PanelEmpty"
 
@@ -29,28 +37,37 @@ function ProgressBarClass:onRender(parentWidth, parentHeight, isRoot)
             Type = "ProgressBar",
             Skin = self.backgroundSkin,
             Name = self.name .. "Background",
+
             NeedMouse = false,
             NeedKey = false,
+
             x = 0,
             y = 0,
+
             width = layout.width,
             height = layout.height
         },
+
         {
             Type = "Widget",
             Skin = self.fillSkin,
             Name = self.name .. "Fill",
+
             NeedMouse = false,
             NeedKey = false,
+
             x = 0,
             y = fillInset,
+
             width = layout.width * progress,
             height = math.max(0, layout.height - fillInset * 4)
         }
     }
 
-    for _, child in ipairs(layout.Childs or {}) do
-        parts[#parts + 1] = child
+    if layout.Childs then
+        for i = 1, #layout.Childs do
+            parts[#parts + 1] = layout.Childs[i]
+        end
     end
 
     layout.Childs = parts

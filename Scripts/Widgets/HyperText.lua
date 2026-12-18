@@ -1,21 +1,30 @@
-local function defineHyperText(name, description, widgetType)
-    local HyperTextClass = sm.regui.instances.defineClass(name, description, "ReGui.Label")
-
+local function defineHyperText(name, widgetType, isCentered)
+    local HyperTextClass = sm.regui.instances.defineInstanceClass(name, "ReGui.Label")
     HyperTextClass.widgetType = widgetType
     HyperTextClass.layoutDefaults = { NeedMouse = false, NeedKey = false }
 
-    function HyperTextClass:onCreate()
+    function HyperTextClass:onInit()
+        if isCentered then
+            self:defineProperty("centerContent", { "boolean" })
+        end
+    end
+
+    ---@param self ReGui.HyperTextLine
+    function HyperTextClass.onCreate(self)
         HyperTextClass.super.onCreate(self)
 
         self.propertyValues.skin = "PanelEmpty"
         self.propertyValues.text = "Some <p color=\"#ffff00\">colored</p> text"
+
+        if isCentered then
+            self.propertyValues.centerContent = false
+        end
     end
 
-    function HyperTextClass:onRender(parentWidth, parentHeight, isRoot)
+    ---@param self ReGui.HyperTextLine
+    function HyperTextClass.onRender(self, parentWidth, parentHeight, isRoot)
         local layout = HyperTextClass.super.onRender(self, parentWidth, parentHeight, isRoot)
-
-        -- The widget lays its markup out itself.
-        layout.TextAlign = nil
+        layout.TextAlign = nil -- The widget lays its markup out itself.
 
         if self.centerContent or self.changedProperties.centerContent then
             layout.CenterContent = self.centerContent
@@ -27,18 +36,14 @@ local function defineHyperText(name, description, widgetType)
     return HyperTextClass
 end
 
-local HyperTextLineClass = defineHyperText("ReGui.HyperTextLine", "A line of text with markup, like `<p color=\"#ff8800\">orange</p>`. It is centered when `centerContent` is on.", "HyperTextLine")
+--- A line of text with markup, like `<p color="#ff8800">orange</p>`. It is centered when `centerContent` is on.
+---@owner ReGui.HyperTextLine
 
-function HyperTextLineClass:onInit()
-    self:defineProperty("centerContent", { "boolean" }, "Whether the line is centered in the widget.")
-end
+--- Text with markup that wraps over several lines.
+---@owner ReGui.HyperTextBox
 
-local createLine = HyperTextLineClass.onCreate
+---@property centerContent Whether the line is centered in the widget.
+---@owner ReGui.HyperTextLine
 
-function HyperTextLineClass:onCreate()
-    createLine(self)
-
-    self.propertyValues.centerContent = false
-end
-
-defineHyperText("ReGui.HyperTextBox", "Text with markup that wraps over several lines.", "HyperTextBox")
+defineHyperText("ReGui.HyperTextLine", "HyperTextLine", true)
+defineHyperText("ReGui.HyperTextBox", "HyperTextBox", false)

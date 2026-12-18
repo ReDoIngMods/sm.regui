@@ -2,7 +2,7 @@
     "version": 1,
     "type": "Loader",
     "script": {
-        "filename": "$CONTENT_DATA/Scripts/Application/Loader.lua",
+        "filename": "$CONTENT_DATA/Scripts/Editor/Loader.lua",
         "classname": "LoaderClass"
     }
 }

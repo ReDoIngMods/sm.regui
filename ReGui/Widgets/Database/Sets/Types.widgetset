@@ -1,0 +1,11 @@
+{
+    "name": "Types",
+    "typeList": [
+        "$CONTENT_DATA/Scripts/Types/ErrorHandler.lua",
+        "$CONTENT_DATA/Scripts/Types/Metatable.lua",
+        "$CONTENT_DATA/Scripts/Types/Arithmetic.lua",
+        "$CONTENT_DATA/Scripts/Types/UDim.lua",
+        "$CONTENT_DATA/Scripts/Types/UDim2.lua",
+        "$CONTENT_DATA/Scripts/Types/Vector2.lua"
+    ]
+}

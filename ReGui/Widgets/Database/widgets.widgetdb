@@ -1,0 +1,8 @@
+{
+    "widgetSetList": [
+        "$CONTENT_DATA/ReGui/Widgets/Database/Sets/Types.widgetset",
+        "$CONTENT_DATA/ReGui/Widgets/Database/Sets/Base.widgetset",
+        "$CONTENT_DATA/ReGui/Widgets/Database/Sets/Widgets.widgetset",
+        "$CONTENT_DATA/ReGui/Widgets/Database/Sets/UIComponents.widgetset"
+    ]
+}

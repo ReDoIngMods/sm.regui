@@ -2,7 +2,7 @@
     "Lua.runtime.version": "LuaJIT",
     "Lua.workspace.library": [
         "Scripts/Meta/sm.lua",
-        "Scripts/Meta/ReGuiEditor.lua",
+        "Scripts/Meta/ReGuiEditor.d.lua",
     ],
     "Lua.diagnostics.disable": [
         "duplicate-set-field",

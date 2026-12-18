@@ -18,66 +18,27 @@ end
 print("Scrap Mechanic: " .. sm.version)
 print("ReGuiEditor detected: " .. (reguieditor and "true (" .. reguieditor.version .. ")" or "false"))
 
--- The UI components need the editor to show enum properties.
-if reguieditor then
-    local major, minor = reguieditor.version:match("^(%d+)%.(%d+)")
-    if tonumber(major) == 0 and tonumber(minor) < 2 then
-        print("Warning: ReGuiEditor 0.2.0 or newer is needed for UI components, found " .. reguieditor.version .. ".")
-    end
-end
-
 sm.regui = type(sm.regui) == "table" and sm.regui or {}
 
 dofile("$CONTENT_DATA/Scripts/Library/Helpers.lua")
 dofile("$CONTENT_DATA/Scripts/Library/MetaGenerator.lua")
+dofile("$CONTENT_DATA/Scripts/Library/WidgetDatabase.lua")
 
-local modules = sm.json.open("$CONTENT_DATA/Scripts/Modules/modules.json", true)
-for _, modulePath in ipairs(modules.modules) do
-    dofile(modulePath)
+-- The types come first, the widgets last: everything in `ReGui/Widgets/Database/widgets.widgetdb`, as an addon has it.
+sm.regui.widgetLoader.loadTypes()
 
-    print("Loaded module: " .. modulePath)
-end
-
+dofile("$CONTENT_DATA/Scripts/Library/Meta.lua")
+dofile("$CONTENT_DATA/Scripts/Library/Docs.lua")
+dofile("$CONTENT_DATA/Scripts/Library/DocsGenerator.lua")
+dofile("$CONTENT_DATA/Scripts/Library/GuiUtilities.lua")
 dofile("$CONTENT_DATA/Scripts/Library/InstanceManager.lua")
+dofile("$CONTENT_DATA/Scripts/Library/PropertyValues.lua")
 dofile("$CONTENT_DATA/Scripts/Library/UILayout.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/GuiObject.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/UIComponent.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/Frame.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/Label.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/Button.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/EditBox.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/Image.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/ProgressBar.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/ScrollView.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/HyperText.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/Window.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/PreviewBox.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/EffectBox.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/HorizontalSliderBox.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/JsonContainerBox.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/UIPadding.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/UIMargin.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/UIAspectRatioConstraint.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/UISizeConstraint.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/UIFlexItem.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/UIListLayout.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/UIGridLayout.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/UIPageLayout.lua")
-dofile("$CONTENT_DATA/Scripts/Widgets/UITableLayout.lua")
 dofile("$CONTENT_DATA/Scripts/Library/ReGuiInterface.lua")
 dofile("$CONTENT_DATA/Scripts/Library/LayoutLoader.lua")
 
-function sm.regui.getViewSize()
-    local screenWidth, screenHeight = sm.gui.getScreenSize()
-    local scale = 720.0 / screenHeight
+dofile("$CONTENT_DATA/Scripts/Meta/EditorMeta.lua")
 
-    return screenWidth * scale, screenHeight * scale
-end
-
-MetaGenerator.defineFunction(sm.regui, {
-    name = "getViewSize",
-    description = "Returns the size of the window in 720 coords, like `sm.jsonGui.getViewSize`, but without rounding.",
-    returnType = "number, number"
-})
+sm.regui.widgetLoader.loadWidgets()
 
 REGUI_CONFIGURATION_INITIALIZED = true

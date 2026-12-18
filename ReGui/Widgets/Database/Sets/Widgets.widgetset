@@ -1,0 +1,18 @@
+{
+    "name": "Widgets",
+    "widgetList": [
+        "$CONTENT_DATA/Scripts/Widgets/Frame.lua",
+        "$CONTENT_DATA/Scripts/Widgets/Label.lua",
+        "$CONTENT_DATA/Scripts/Widgets/Button.lua",
+        "$CONTENT_DATA/Scripts/Widgets/EditBox.lua",
+        "$CONTENT_DATA/Scripts/Widgets/Image.lua",
+        "$CONTENT_DATA/Scripts/Widgets/ProgressBar.lua",
+        "$CONTENT_DATA/Scripts/Widgets/ScrollView.lua",
+        "$CONTENT_DATA/Scripts/Widgets/HyperText.lua",
+        "$CONTENT_DATA/Scripts/Widgets/Window.lua",
+        "$CONTENT_DATA/Scripts/Widgets/PreviewBox.lua",
+        "$CONTENT_DATA/Scripts/Widgets/EffectBox.lua",
+        "$CONTENT_DATA/Scripts/Widgets/HorizontalSliderBox.lua",
+        "$CONTENT_DATA/Scripts/Widgets/JsonContainerBox.lua"
+    ]
+}

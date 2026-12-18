@@ -1,17 +1,25 @@
-local SliderClass = sm.regui.instances.defineClass("ReGui.HorizontalSliderBox", "A handle that is dragged along a track, like the slider of the game. It picks a whole number from 1 to `sliderRange`.", "ReGui.GuiObject")
-
+--- A handle that is dragged along a track, like the slider of the game. It picks a whole number from 1 to `sliderRange`.
+local SliderClass = sm.regui.instances.defineInstanceClass("ReGui.HorizontalSliderBox", "ReGui.GuiObject")
 SliderClass.widgetType = "HorizontalSliderBox"
-SliderClass.layoutDefaults = { NeedKey = false }
+SliderClass.layoutDefaults = {
+    NeedKey = false
+}
 
+---@property sliderRange      How many positions the slider has.
+---@property sliderPosition   The position of the handle, from 1 to `sliderRange`.
+---@property sliderRangeLimit The handle cannot go past this position. 0 is no limit.
+---@property onSliderChanged  Called with the name of the slider and its position while the handle moves.
+---@property onSliderReleased Called with the name of the slider and its position when the handle is let go.
 function SliderClass:onInit()
-    self:defineProperty("sliderRange",       { "number" }, "How many positions the slider has.")
-    self:defineProperty("sliderPosition",    { "number" }, "The position of the handle, from 1 to `sliderRange`.")
-    self:defineProperty("sliderRangeLimit",  { "number" }, "The handle cannot go past this position. 0 is no limit.")
-    self:defineProperty("onSliderChanged",   { "string" }, "Called with the name of the slider and its position while the handle moves.")
-    self:defineProperty("onSliderReleased",  { "string" }, "Called with the name of the slider and its position when the handle is let go.")
+    self:defineProperty("sliderRange",       { "number" })
+    self:defineProperty("sliderPosition",    { "number" })
+    self:defineProperty("sliderRangeLimit",  { "number" })
+    self:defineProperty("onSliderChanged",   { "string" })
+    self:defineProperty("onSliderReleased",  { "string" })
 end
 
-function SliderClass:onCreate()
+---@param self ReGui.HorizontalSliderBox
+function SliderClass.onCreate(self)
     SliderClass.super.onCreate(self)
 
     self.propertyValues.size = sm.regui.UDim2.fromOffset(300, 32)
@@ -22,9 +30,9 @@ function SliderClass:onCreate()
     self.propertyValues.onSliderReleased = ""
 end
 
-function SliderClass:onRender(parentWidth, parentHeight, isRoot)
+---@param self ReGui.HorizontalSliderBox
+function SliderClass.onRender(self, parentWidth, parentHeight, isRoot)
     local layout = SliderClass.super.onRender(self, parentWidth, parentHeight, isRoot)
-
     layout.SliderRange = math.floor(self.sliderRange)
     layout.SliderPosition = math.floor(self.sliderPosition)
 

@@ -1,3 +1,7 @@
+--- A widget with a position and a size relative to its parent.
+--- Inherit from it to get them, and to render the children.
+local GuiObjectClass = sm.regui.instances.defineInstanceClass("ReGui.GuiObject")
+-- The keys of a layout that a custom property cannot overwrite.
 local PROTECTED_LAYOUT_KEYS = {
     x = true,
     y = true,
@@ -8,41 +12,33 @@ local PROTECTED_LAYOUT_KEYS = {
     Anchor = true
 }
 
----Writes a colour the way a JsonGui layout wants it: four numbers from 0 to 1, like `"1 0.5 0 1"`.
----@param color Color
----@return string
-function sm.regui.getGuiColor(color)
-    return string.format("%.6g %.6g %.6g %.6g", color.r, color.g, color.b, color.a)
-end
-
-MetaGenerator.defineFunction(sm.regui, {
-    name = "getGuiColor",
-    description = "Writes a colour the way a JsonGui layout wants it: four numbers from 0 to 1, like `\"1 0.5 0 1\"`.",
-    parameters = {
-        { "color", "Color", "The colour." }
-    },
-    returnType = "string"
-})
-
-local GuiObjectClass = sm.regui.instances.defineClass("ReGui.GuiObject", "A widget with a position and a size relative to its parent.\nInherit from it to get them, and to render the children.")
-
+---@property position    Position relative to the parent.
+---@property size        Size relative to the parent.
+---@property anchorPoint The point of the widget that position refers to, from (0, 0) (top left) to (1, 1) (bottom right).
+---@property visible     Whether the widget and its children are shown.
+---@property enabled     Whether the widget reacts to the mouse and the keyboard.
+---@property alpha       How opaque the widget is, from 0 (invisible) to 1.
+---@property color       The colour the widget is tinted with.
+---@property layoutRule  How the children are placed: Absolute, Horizontal, Vertical, Grid, Center or HorizontalRight.
+---@property layoutOrder The place among its siblings when a layout component orders them: smaller comes first.
 function GuiObjectClass:onInit()
     self:setCreatable(false)
 
-    self:defineProperty("position",    { "UDim2"   }, "Position relative to the parent.")
-    self:defineProperty("size",        { "UDim2"   }, "Size relative to the parent.")
-    self:defineProperty("anchorPoint", { "Vector2" }, "The point of the widget that position refers to, from (0, 0) (top left) to (1, 1) (bottom right).")
-    self:defineProperty("visible",     { "boolean" }, "Whether the widget and its children are shown.")
-    self:defineProperty("enabled",     { "boolean" }, "Whether the widget reacts to the mouse and the keyboard.")
-    self:defineProperty("alpha",       { "number"  }, "How opaque the widget is, from 0 (invisible) to 1.")
-    self:defineProperty("color",       { "Color"   }, "The colour the widget is tinted with.")
-    self:defineProperty("layoutRule",  { "string"  }, "How the children are placed: Absolute, Horizontal, Vertical, Grid, Center or HorizontalRight.")
-    self:defineProperty("layoutOrder", { "integer" }, "The place among its siblings when a layout component orders them: smaller comes first.")
+    self:defineProperty("position",    { "UDim2"   })
+    self:defineProperty("size",        { "UDim2"   })
+    self:defineProperty("anchorPoint", { "Vector2" })
+    self:defineProperty("visible",     { "boolean" })
+    self:defineProperty("enabled",     { "boolean" })
+    self:defineProperty("alpha",       { "number"  })
+    self:defineProperty("color",       { "Color"   })
+    self:defineProperty("layoutRule",  { "string"  })
+    self:defineProperty("layoutOrder", { "integer" })
 
     self:setPropertyOptions("layoutRule", { "Absolute", "Horizontal", "Vertical", "Grid", "Center", "HorizontalRight" })
 end
 
-function GuiObjectClass:onCreate()
+---@param self ReGui.GuiObject
+function GuiObjectClass.onCreate(self)
     self.propertyValues.position = sm.regui.UDim2.fromOffset(0, 0)
     self.propertyValues.size = sm.regui.UDim2.fromOffset(100, 100)
     self.propertyValues.anchorPoint = sm.regui.Vector2.new(0, 0)
@@ -54,27 +50,29 @@ function GuiObjectClass:onCreate()
     self.propertyValues.layoutOrder = 0
 end
 
-function GuiObjectClass:onRender(parentWidth, parentHeight, isRoot)
+---@param self ReGui.GuiObject
+function GuiObjectClass.onRender(self, parentWidth, parentHeight, isRoot)
     local placement = self.layoutPlacement
     self.layoutPlacement = nil
 
-    local x, y, width, height
+    local x,     y      = 0, 0
+    local width, height = 0, 0
     if placement then
-        x, y, width, height = placement.x, placement.y, placement.width, placement.height
+        x,     y      = placement.x,     placement.y
+        width, height = placement.width, placement.height
     else
-        local UILayout = sm.regui.UILayout
-        width, height = UILayout.resolveSize(self, parentWidth, parentHeight)
-        local anchorPoint = self.anchorPoint
+        x,     y      = self.position:resolve(parentWidth, parentHeight)
+        width, height = sm.regui.uiLayout.resolveChildSize(self, parentWidth, parentHeight)
 
-        x, y = self.position:resolve(parentWidth, parentHeight)
+        local anchorPoint = self.anchorPoint
         x = x - anchorPoint.x * width
         y = y - anchorPoint.y * height
     end
 
-    local children = sm.regui.UILayout.renderChildren(self, width, height)
+    local children = sm.regui.uiLayout.renderChildren(self, width, height)
 
     local layoutRule = self.layoutRule
-    if sm.regui.UILayout.hasLayoutComponent(self) then
+    if sm.regui.uiLayout.hasLayoutComponent(self) then
         layoutRule = "Absolute"
     end
 
@@ -84,14 +82,15 @@ function GuiObjectClass:onRender(parentWidth, parentHeight, isRoot)
     local layout = {
         Type = widgetType,
         Name = self.name,
+
         x = x,
         y = y,
         width = width,
         height = height,
+
         LayoutRule = layoutRule
     }
 
-    -- A plain widget only holds its children. The other types are left as the game defaults them, unless the class says otherwise.
     if widgetType == "Widget" then
         layout.NeedMouse = false
         layout.InheritsPick = true
@@ -103,7 +102,6 @@ function GuiObjectClass:onRender(parentWidth, parentHeight, isRoot)
         end
     end
 
-    -- Always written: a key that is left out keeps what the last render set, so turning it back on would not show.
     layout.Visible = self.visible and not (placement and placement.visible == false)
     layout.Enabled = self.enabled
 

@@ -21,3 +21,22 @@ function deepCopy(value)
 
     return copy
 end
+
+--- Makes a `$CONTENT_DATA` path explicit: the id of the mod that runs the code right now takes its place. `$CONTENT_DATA` is the mod whose script is running,
+--- so a path that is kept and read later, while another mod's script runs, would point at the wrong mod.
+---@param path string
+---@return string
+function resolveContentData(path)
+    if path:sub(1, 13) ~= "$CONTENT_DATA" then
+        return path
+    end
+
+    return "$CONTENT_" .. getRunningModId() .. path:sub(14)
+end
+
+--- The id of the mod that runs the code right now, as text. Not the mod whose file the code is in: the code of sm.regui that an addon calls
+--- runs as the addon.
+---@return string
+function getRunningModId()
+    return sm.json.open("$CONTENT_DATA/description.json", true).localId
+end

@@ -9921,6 +9921,10 @@ function sm.game.exitToMenu() end
 ---Exits to the main menu and requests the end-game credits sequence to play once there.  
 function sm.game.exitToMenuWithEndCredits() end
 
+---Returns the UUIDs of the mods that run scripts in the editor: sm.regui and the ReGui addons.  
+---@return Uuid[] # The mod UUIDs, sm.regui first.
+function sm.game.getActiveModUuids() end
+
 ---Return the current game tick.  
 ---@return integer # The tick.
 function sm.game.getCurrentTick() end

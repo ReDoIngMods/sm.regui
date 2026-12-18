@@ -1,0 +1,14 @@
+{
+    "name": "UI Components",
+    "widgetList": [
+        "$CONTENT_DATA/Scripts/Widgets/UIPadding.lua",
+        "$CONTENT_DATA/Scripts/Widgets/UIMargin.lua",
+        "$CONTENT_DATA/Scripts/Widgets/UIAspectRatioConstraint.lua",
+        "$CONTENT_DATA/Scripts/Widgets/UISizeConstraint.lua",
+        "$CONTENT_DATA/Scripts/Widgets/UIFlexItem.lua",
+        "$CONTENT_DATA/Scripts/Widgets/UIListLayout.lua",
+        "$CONTENT_DATA/Scripts/Widgets/UIGridLayout.lua",
+        "$CONTENT_DATA/Scripts/Widgets/UIPageLayout.lua",
+        "$CONTENT_DATA/Scripts/Widgets/UITableLayout.lua"
+    ]
+}

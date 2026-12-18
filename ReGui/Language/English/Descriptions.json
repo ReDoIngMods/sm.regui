@@ -1,0 +1,649 @@
+{
+	"InstanceClass": {
+		"description": "Describes a type of instance: its properties, parent class and hooks.",
+		"members": {
+			"areChildrenAllowed": "Whether instances of this class can have children. A derived class inherits it from its base class. Defaults to true.",
+			"areCustomPropertiesAllowed": "Whether instances of this class can have custom properties. A derived class inherits it from its base class. Defaults to true.",
+			"baseClass": "The class this class inherits from. Nil for a root class. Read it with `getBaseClass`.",
+			"canBeChildOf": "Checks whether an instance of the class may get this parent. Returns false and the reason if not.",
+			"childrenAllowed": "Whether instances of the class can have children. Read it with `areChildrenAllowed`.",
+			"creatable": "Whether the user can create instances of the class. Read it with `isCreatable`.",
+			"createInstance": "Creates an instance, without a parent, and calls `onCreate` on it.",
+			"createWidget": {
+				"description": "Creates an instance of any instance class, without a parent. Throws if the class is unknown or cannot be created.",
+				"parameters": {
+					"typeName": "Defaults to `ReGui.Frame`."
+				}
+			},
+			"customPropertiesAllowed": "Whether instances of the class can have custom properties. Read it with `areCustomPropertiesAllowed`.",
+			"defineField": "Documents a raw field that the class stores on its instances, in the meta file.",
+			"defineMethod": {
+				"description": "Adds a function that every instance of the class has. Its first argument is the instance.",
+				"parameters": {
+					"returnType": "The EmmyLua type the function returns."
+				}
+			},
+			"defineProperty": {
+				"description": "Adds a property with a getter and a setter. Throws if the name is used by every instance,\nor if an ancestor class already defines a property with this name.",
+				"parameters": {
+					"displayName": "The name the editor shows. Defaults to the name in words, like `Anchor Point` for `anchorPoint`.",
+					"types": "The type names a value may have."
+				}
+			},
+			"generateMeta": "Returns the text of an EmmyLua meta file for this class.",
+			"getBaseClass": "The class this class inherits from, or nil for a root class.",
+			"getCategory": "The category the editor lists the class under, or nil before the widget set that has the class gave it one. Derived classes do not inherit it.",
+			"getDisplayName": "The name the editor shows for the class. Defaults to the class name in words, like `Gui Object` for `ReGui.GuiObject`.",
+			"getType": "The type name of the class.",
+			"getTypeId": "The numeric type id of the class.",
+			"isComponent": "Whether the class is a UI component: a widget without a picture of its own, which changes how its parent lays out or sizes widgets.",
+			"isCreatable": "Whether the user can create instances of this class. Defaults to true and is not inherited, so a base class can be abstract.",
+			"isParentable": "Whether instances of this class can be given a parent. A derived class inherits it from its base class.",
+			"layoutDefaults": "The layout values that every instance of the class starts with, like `NeedMouse`. Only the table of the class itself is used, not the one of its base class.",
+			"layoutKind": "Set by a component that places the children of its parent. A parent has one such component.",
+			"modId": "The id of the mod that defined the class.",
+			"onCreate": "Called with the new instance by `createInstance`. `self` is the instance.\nA derived class defines its own to set defaults, and calls its base class's first: `BaseClass.onCreate(self)`.",
+			"onGetMargin": "The space the widget keeps clear around itself. `self` is the component.",
+			"onGetPadding": "The space the widget keeps clear inside itself, around its children. `self` is the component.",
+			"onInit": "Called once for the class, before an instance of it is created or the meta file is generated. `self` is the class.\nA derived class defines its own to define its properties and set its flags. Its ancestors run first.",
+			"onPlaceChildren": "Positions the drawn children of the widget, by filling `placements[child]`. `self` is the component.",
+			"onRender": "Renders an instance as a layout. `self` is the instance.\nA derived class defines its own, and calls its base class's first: `BaseClass.onRender(self, parentWidth, parentHeight, isRoot)`.",
+			"onResolveSize": "Changes the size of the widget that the component belongs to, after its own size has been resolved. `self` is the component.",
+			"parentable": "Whether instances of the class can be given a parent. Read it with `isParentable`.",
+			"propertyDefinitions": "The properties that the class defines itself, not the ones of its base classes, by name.",
+			"resolveOrder": "The order in which the components of a widget resolve its size, lowest first.",
+			"setCategory": "Sets the category the editor lists the class under. A class that does not set one is listed under the name of the widget set that has its script. In the Toolbox an addon's category shows as `<addon name> - <category>`.",
+			"setChildrenAllowed": "Sets whether instances of this class can have children, such as a UI component that has none.",
+			"setCreatable": "A class that is not creatable has no `createX` shorthand, and `create` and `createWidget` throw for it.",
+			"setCustomPropertiesAllowed": "Sets whether instances of this class can have custom properties, see `setCustomProperty`.",
+			"setDisplayName": "Sets the name the editor shows for the class.",
+			"setParentable": "Sets whether instances of this class can be given a parent.",
+			"setPropertyOptions": "Limits a string property to a list of values: the editor shows a drop-down, and setting any other value throws.",
+			"super": "The class this class inherits from, for calling its hooks. Nil for a root class.",
+			"typename": "The type name of the class, like `ReGui.Label`.",
+			"uniqueKind": "Components of the same kind cannot share a parent.",
+			"widgetType": "The JsonGui widget type that the class renders as, like `TextBox`. A class without one renders as a `Widget`."
+		}
+	},
+	"ReGui": {
+		"description": "ReGui is a GUI library built on top of JsonGui. Everything it offers lives in `sm.regui`.",
+		"members": {
+			"createGui": "Creates a root interface that owns a JsonGui. Shorthand for `sm.regui.instances.createInstance(\"ReGui.ReGuiInterface\")`.",
+			"createGuiFromLayout": {
+				"description": "Reads a `.regui` file into a root interface that holds its widgets. Call `render` on it to draw it.\nThrows if the file cannot be read, is not a version 3 layout, or has a widget with an unknown type or property.",
+				"parameters": {
+					"path": "The path of the file, like `$CONTENT_DATA/Gui/test.regui`."
+				}
+			},
+			"createGuiFromLayoutData": {
+				"description": "Builds a root interface from the content of a `.regui` file (`version` and `data`). Call `render` on it to draw it.\nThrows if the layout is not a version 3 layout, or has a widget with an unknown type or property.",
+				"parameters": {
+					"layout": "The content of a `.regui` file.",
+					"source": "What the layout came from, for the messages."
+				}
+			},
+			"docs": "Reads the descriptions of the library from language files.",
+			"enumType": "Like the global `enumType`, but understands the tables ReGui creates.",
+			"getGuiColor": {
+				"description": "Writes a colour the way a JsonGui layout wants it: four numbers from 0 to 1, like `\"1 0.5 0 1\"`.",
+				"parameters": {
+					"color": "The colour."
+				}
+			},
+			"getViewSize": "Returns the size of the window in 720 coords, like `sm.jsonGui.getViewSize`, but without rounding.",
+			"instances": "Defines, creates and renders instance classes.",
+			"loadWidgetDatabase": "Loads what the running mod lists in `ReGui/Widgets/Database/widgets.widgetdb`: its types and widget classes, and the descriptions in `ReGui/Language/English/Descriptions.json`. Call it once from the scripts of an addon, after ReGui is loaded.\nThe ReGui Editor does it by itself for every addon. A mod without a database loads nothing, and a second call does nothing.",
+			"meta": "Describes the types and functions of an addon, and makes the meta file for the language server.",
+			"type": "Like the global `type`, but returns the class name of an instance or an instance class instead of `\"table\"`.",
+			"widgetDatabase": "Reads the widget databases of mods."
+		}
+	},
+	"ReGui.Button": {
+		"description": "A widget that can be clicked, with a caption.",
+		"members": {
+			"onClick": "Called with the name of the button when it is clicked.",
+			"onDrag": "Called with the name of the button and the position of the mouse while the button is dragged.",
+			"onMouseWheel": "Called with the name of the button and the scroll amount when the wheel turns over the button.",
+			"onPressed": "Called with the name of the button and the position of the mouse when the button is pressed.",
+			"onReleased": "Called with the name of the button and the position of the mouse when the button is released.",
+			"selected": "Whether the button is shown as selected."
+		}
+	},
+	"ReGui.Docs": {
+		"description": "Descriptions of the types, functions and properties of ReGui, which live in language files instead of in the code.",
+		"members": {
+			"addFile": {
+				"description": "Adds a JSON file of descriptions, like the generated `ReGui/Language/English/Descriptions.json`: `{ \"MyAddon.MyWidget\": { \"description\": \"...\", \"members\": { \"memberName\": \"...\" } } }`. Make it with `generate`. Read when the meta file or the editor needs descriptions.",
+				"parameters": {
+					"path": "The path of the file, like `$CONTENT_DATA/ReGui/Language/English/MyAddon.json`."
+				}
+			},
+			"generate": {
+				"description": "Writes the descriptions that the doc comments in Lua files hold to a JSON file, for `addFile`. Only works in the editor.\nA comment above a definition describes it: `---Text` above `defineInstanceClass`, `defineProperty`, `defineType` and the entries of its lists, with `---@arg name Text` for a parameter.\nA class can list its properties in one block above `onInit`: `---@property name Text`.\nWhere no definition follows, `---@owner Type` and `---@member name` say what a comment describes.",
+				"parameters": {
+					"output": "The path of the JSON file to write. Defaults to the file of ReGui.",
+					"sources": "The paths of the Lua files to read. Defaults to the files of ReGui."
+				}
+			},
+			"get": {
+				"description": "Returns the description of a type, of one of its members, or of a parameter of a member; nil, with a warning in the log, when no file has it.",
+				"parameters": {
+					"member": "The property, field or function. Without it the description of the type is returned.",
+					"owner": "The type name, like `ReGui.Frame`.",
+					"parameter": "The parameter of the member."
+				}
+			}
+		}
+	},
+	"ReGui.EditBox": {
+		"description": "A box of text that can be typed in, or a block of text that wraps.",
+		"members": {
+			"heightFromText": "Whether the height follows the wrapped text, instead of `size`.",
+			"maxTextLength": "The most characters the text can have; 0 for no limit.",
+			"multiLine": "Whether the text can have several lines.",
+			"onTextEdit": "Called with the name of the box and its text when the text changes.",
+			"onTextEnter": "Called with the name of the box and its text when Enter is pressed.",
+			"password": "Whether the text is shown as stars.",
+			"readOnly": "Whether the text can be selected but not changed.",
+			"static": "Whether the box is plain text that cannot be selected, and sends no events.",
+			"wordWrap": "Whether long lines wrap."
+		}
+	},
+	"ReGui.EffectBox": {
+		"description": "Plays an effect of the game inside the widget.\nIt has one effect, called `default`. Put a list of effects in the custom property `Effects` for more.",
+		"members": {
+			"cropEffect": "Whether the effect is cut off at the edge of the widget.",
+			"effectName": "The effect to play, like `Gui - UpgradeIcon`.",
+			"effectOffset": "Where the effect is from the top left of the widget.",
+			"inEffectLayer": "Whether the effect is drawn in the layer of the effects.",
+			"playState": "What the effect does: Stopped, Auto playing, Auto play off or Auto play once.",
+			"resetPlayOnce": "Whether an effect that is `Auto play once` may play once more."
+		}
+	},
+	"ReGui.Frame": {
+		"description": "A skinned widget container.",
+		"members": {
+			"skin": "MyGUI skin used to draw the frame."
+		}
+	},
+	"ReGui.GuiObject": {
+		"description": "A widget with a position and a size relative to its parent.\nInherit from it to get them, and to render the children.",
+		"members": {
+			"alpha": "How opaque the widget is, from 0 (invisible) to 1.",
+			"anchorPoint": "The point of the widget that position refers to, from (0, 0) (top left) to (1, 1) (bottom right).",
+			"color": "The colour the widget is tinted with.",
+			"enabled": "Whether the widget reacts to the mouse and the keyboard.",
+			"layoutOrder": "The place among its siblings when a layout component orders them: smaller comes first.",
+			"layoutRule": "How the children are placed: Absolute, Horizontal, Vertical, Grid, Center or HorizontalRight.",
+			"position": "Position relative to the parent.",
+			"size": "Size relative to the parent.",
+			"visible": "Whether the widget and its children are shown."
+		}
+	},
+	"ReGui.HorizontalSliderBox": {
+		"description": "A handle that is dragged along a track, like the slider of the game. It picks a whole number from 1 to `sliderRange`.",
+		"members": {
+			"onSliderChanged": "Called with the name of the slider and its position while the handle moves.",
+			"onSliderReleased": "Called with the name of the slider and its position when the handle is let go.",
+			"sliderPosition": "The position of the handle, from 1 to `sliderRange`.",
+			"sliderRange": "How many positions the slider has.",
+			"sliderRangeLimit": "The handle cannot go past this position. 0 is no limit."
+		}
+	},
+	"ReGui.HyperTextBox": {
+		"description": "Text with markup that wraps over several lines."
+	},
+	"ReGui.HyperTextLine": {
+		"description": "A line of text with markup, like `<p color=\"#ff8800\">orange</p>`. It is centered when `centerContent` is on.",
+		"members": {
+			"centerContent": "Whether the line is centered in the widget."
+		}
+	},
+	"ReGui.Image": {
+		"description": "A widget that shows a picture.",
+		"members": {
+			"image": "Path of the picture, relative to the GUI image folders, like `gui_icon_popup_alert.png`.",
+			"imageGroup": "Group in the resource set, like `ItemIcons`.",
+			"imageName": "Picture in the group, like the uuid of an item.",
+			"imageResource": "Name of an image resource set, like `ItemIconsSetSurvival0`. Used with `imageGroup` and `imageName`.",
+			"onClick": "Called with the name of the image when it is clicked. The image then takes the mouse.",
+			"skin": "MyGUI skin the picture is drawn with."
+		}
+	},
+	"ReGui.Instance": {
+		"description": "Base type of every instance. Instances form a tree through `parent`.",
+		"members": {
+			"changedProperties": "The names of the properties that were set with their setters, each as `true`.",
+			"childList": "The raw list of children.",
+			"clearAllChildren": "Destroys every child.",
+			"clone": "Copies the instance and its descendants. Properties that refer to an instance inside the copied tree refer to its copy.",
+			"createWidget": {
+				"description": "Creates a child of any instance class. Throws if the instance is destroyed, or if the class is unknown or cannot be created.",
+				"parameters": {
+					"typeName": "Defaults to `ReGui.Frame`."
+				}
+			},
+			"customProperties": "The raw custom properties.",
+			"destroy": "Destroys the children, removes the parent and closes the gui if there is one.",
+			"findFirstAncestor": "Returns the closest ancestor with this name.",
+			"findFirstChild": "Returns the first child with this name. Searches every descendant if `recursive` is true.",
+			"findFirstChildOfType": "Matches the exact class name, not the classes that inherit from it.",
+			"getChildren": "Returns a copy of the list of children.",
+			"getCustomProperty": "Returns a custom property, or nil if it is not set.\nThrows if the class does not allow custom properties.",
+			"getDescendants": "Returns every descendant, depth first.",
+			"getFullName": "Returns the names of the ancestors and the instance, joined by dots.",
+			"instanceClass": "The class this instance was created from.",
+			"isA": "Whether the instance's class is `typeName` or inherits from it.",
+			"isAncestorOf": "Whether the instance is above `descendant` in the tree.",
+			"isDescendantOf": "Whether the instance is below `ancestor` in the tree.",
+			"isDestroyed": "Whether the instance is destroyed.",
+			"layoutPlacement": "Where the layout of the parent placed the instance, with `x`, `y`, `width`, `height` and `visible`. The instance clears it when it renders.",
+			"name": "The name of the instance.",
+			"parent": "The parent of the instance.",
+			"propertyValues": "The raw property values.",
+			"render": {
+				"description": "Renders the instance and its descendants as a JsonGui layout, and draws it if the instance has a gui.\nThrows if the instance is destroyed.",
+				"parameters": {
+					"force": "Apply every property again, even where the layout did not change. False when left out."
+				}
+			},
+			"setCustomProperty": "Sets a property that is written into the layout as it is, for what the instance has no property of its own for.\nA property that the layout already has is not replaced. A nil value removes the custom property.\nThrows if the class does not allow custom properties.",
+			"setParent": "Throws if the instance or the new parent is destroyed, if the class is not parentable,\n or if the parent is the instance itself or one of its descendants.",
+			"uniqueId": "Identifies the instance, for the editor. Never changes and is not shared with a clone."
+		}
+	},
+	"ReGui.Instances": {
+		"description": "Defines instance classes and creates instances of them.",
+		"members": {
+			"createInstance": {
+				"description": "Creates an instance, without a parent. Throws if the class is unknown or cannot be created.",
+				"parameters": {
+					"typeName": "Defaults to `ReGui.Frame`."
+				}
+			},
+			"defineInstanceClass": {
+				"description": "Defines a new instance class.\nOnce ReGui is loaded, the namespace `ReGui` is reserved, unless `REGUI_CONFIGURATION_DEBUG` is set.\nThrows if `name` is not in the format `Namespace.ClassName` or if `baseTypeName` names an unknown class.",
+				"parameters": {
+					"baseTypeName": "The type name of the class to inherit from.",
+					"name": "The type name, in the format `Namespace.ClassName`."
+				}
+			},
+			"getInstanceClass": "Returns an instance class. Throws if the class is unknown.",
+			"getInstanceClasses": "Returns a copy of the table of all instance classes, by type name."
+		}
+	},
+	"ReGui.JsonContainerBox": {
+		"description": "A grid of the items of a container (`sm.container`). Items are dragged between boxes, and with shift they go to the drop container.",
+		"members": {
+			"addScrollSlider": "Whether a slider scrolls the grid.",
+			"automaticTransactions": "Whether the box moves and swaps the items itself when they are dragged around.",
+			"containerId": "The id of the container to show. -1 shows none.",
+			"containerOffset": "Where the grid is from the top left of the widget.",
+			"containerSize": "How many slots wide and high the grid is. 0 fills the widget.",
+			"dropContainerId": "The id of the container that items go to when they are shift clicked. -1 is none.",
+			"itemEndDragCallback": "Called with the name of the box, the id of the container and the slot when an item is dragged out of the box.",
+			"itemSize": "The size of a slot.",
+			"sliderOffset": "Where the slider is from the top left of the widget.",
+			"sliderSize": "The size of the slider."
+		}
+	},
+	"ReGui.Label": {
+		"description": "A widget that shows text.",
+		"members": {
+			"font": "Name of the font, like `SM_Text` or `SM_HeaderTiny`.",
+			"localize": "Whether `#{KEY}` in the text is replaced by a translation.",
+			"skin": "MyGUI skin the text is drawn on.",
+			"text": "The text. A `#{KEY}` is replaced by the translation of that key unless `localize` is off.",
+			"textAlign": "Where the text sits: Left, Center, Right, Top, Bottom, Top Left, HStretch and the other MyGUI alignments.",
+			"textColor": "Colour of the text.",
+			"textShadow": "Whether the text has a shadow.",
+			"textShadowColor": "Colour of the shadow."
+		}
+	},
+	"ReGui.Meta": {
+		"description": "What an addon needs to describe its own types and functions. The functions of `sm.regui.metaGenerator` that do the work are not part of the API.",
+		"members": {
+			"defineFunction": {
+				"description": "Adds a function to a table that was described with `defineType`, and checks calls against it.",
+				"parameters": {
+					"definition": "The function: `name`, and optionally `parameters`, `returnType`, `static` and `overloads`.",
+					"tbl": "The table that was described."
+				}
+			},
+			"defineType": {
+				"description": "Describes a table of the addon, and checks the table against the description. A table in `sm.regui` is taken out again when the addon is turned off.",
+				"parameters": {
+					"definition": "The description: `name`, and optionally `fields`, `functions`, `namespace`, `variable` and `assignTo`.",
+					"tbl": "The table that is described."
+				}
+			},
+			"generateMeta": "Makes the text of the meta file for the language server: ReGui and every addon that is loaded."
+		}
+	},
+	"ReGui.PreviewBox": {
+		"description": "Shows an item or a blueprint in 3D, like the game's own PreviewBox.\nThe editor draws a blueprint as boxes; in the game it is the real model.",
+		"members": {
+			"blueprintPreviewPath": "The path of a blueprint to show, like `$CONTENT_DATA/Blueprints/car/blueprint.json`.",
+			"itemPreview": "The uuid of an item to show. Do not use it together with a blueprint."
+		}
+	},
+	"ReGui.ProgressBar": {
+		"description": "A bar that fills from the left.",
+		"members": {
+			"backgroundSkin": "MyGUI skin of the bar behind the fill.",
+			"fillSkin": "MyGUI skin of the fill.",
+			"progress": "How much of the bar is filled, from 0 to 1."
+		}
+	},
+	"ReGui.ReGuiInterface": {
+		"description": "Root interface that owns a JsonGui.",
+		"members": {
+			"gui": "The JsonGui the interface draws to."
+		}
+	},
+	"ReGui.ScrollView": {
+		"description": "A panel that scrolls the widgets inside it.",
+		"members": {
+			"bottomAnchored": "Whether the view stays at the bottom as content is added, like a chat log.",
+			"gridItemSize": "The size of the children when `layoutRule` is Grid.",
+			"skin": "MyGUI skin of the panel and its scroll bar."
+		}
+	},
+	"ReGui.UDim": {
+		"description": "A relative scale and absolute pixel offset."
+	},
+	"ReGui.UDim2": {
+		"description": "A pair of UDim values for the horizontal and vertical axes.",
+		"members": {
+			"resolve": "Returns the resolved horizontal and vertical size in pixels."
+		}
+	},
+	"ReGui.UIAspectRatioConstraint": {
+		"description": "Keeps the width and the height of its parent in a fixed ratio.",
+		"members": {
+			"aspectRatio": "The width divided by the height to keep.",
+			"aspectType": "FitWithinMaxSize shrinks the widget to the ratio inside its size; ScaleWithParentSize derives one axis from the other.",
+			"dominantAxis": "The axis that is kept when the aspect type is ScaleWithParentSize."
+		}
+	},
+	"ReGui.UIComponent": {
+		"description": "A widget modifier without a picture of its own: it changes how its parent lays out or sizes widgets."
+	},
+	"ReGui.UIFlexItem": {
+		"description": "Tells a list layout how its parent grows, shrinks and aligns.",
+		"members": {
+			"flexMode": "None keeps the size, Grow and Shrink use free or missing space, Fill does both from a size of zero, Custom uses the ratios.",
+			"growRatio": "How much of the free space the widget takes, compared to the other growing widgets, when the flex mode is Custom.",
+			"itemLineAlignment": "How the widget is aligned across the list, overriding the list. Automatic uses the list's setting.",
+			"shrinkRatio": "How much of the missing space the widget gives up, compared to the other shrinking widgets, when the flex mode is Custom."
+		}
+	},
+	"ReGui.UIGridLayout": {
+		"description": "Places the children of its parent in a grid of equally sized cells.",
+		"members": {
+			"cellPadding": "The space between two cells.",
+			"cellSize": "The size of a cell, relative to the size of the parent.",
+			"fillDirection": "Whether the grid fills rows (Horizontal) or columns (Vertical) first.",
+			"fillDirectionMaxCells": "The most cells in a row or a column, or 0 for as many as fit.",
+			"horizontalAlignment": "Where the grid sits horizontally in the parent.",
+			"sortOrder": "Whether the children are ordered by their layout order or by their name.",
+			"startCorner": "The corner of the grid where the first child goes.",
+			"verticalAlignment": "Where the grid sits vertically in the parent."
+		}
+	},
+	"ReGui.UIListLayout": {
+		"description": "Places the children of its parent in a row or a column.",
+		"members": {
+			"fillDirection": "Whether the children are placed in a row (Horizontal) or a column (Vertical).",
+			"horizontalAlignment": "Where the children sit horizontally when there is free space.",
+			"horizontalFlex": "How free horizontal space is shared in a row: Fill grows the children, the Space modes spread them.",
+			"itemLineAlignment": "How the children are aligned across the list. Automatic follows the alignment of the cross axis.",
+			"padding": "The space between two children.",
+			"sortOrder": "Whether the children are ordered by their layout order or by their name.",
+			"verticalAlignment": "Where the children sit vertically when there is free space.",
+			"verticalFlex": "How free vertical space is shared in a column: Fill grows the children, the Space modes spread them.",
+			"wraps": "Whether children that do not fit continue on a new line."
+		}
+	},
+	"ReGui.UIMargin": {
+		"description": "Adds empty space around its parent, which a layout of the grandparent keeps clear.",
+		"members": {
+			"marginBottom": "The space below the widget, relative to the height of its container.",
+			"marginLeft": "The space left of the widget, relative to the width of its container.",
+			"marginRight": "The space right of the widget, relative to the width of its container.",
+			"marginTop": "The space above the widget, relative to the height of its container."
+		}
+	},
+	"ReGui.UIPadding": {
+		"description": "Insets the area in which the children of its parent are placed.",
+		"members": {
+			"paddingBottom": "The inset from the bottom edge, relative to the height of the parent.",
+			"paddingLeft": "The inset from the left edge, relative to the width of the parent.",
+			"paddingRight": "The inset from the right edge, relative to the width of the parent.",
+			"paddingTop": "The inset from the top edge, relative to the height of the parent."
+		}
+	},
+	"ReGui.UIPageLayout": {
+		"description": "Shows one child of its parent at a time, with the others waiting next to it.",
+		"members": {
+			"circular": "Whether the last page leads back to the first. Stored only; the editor does not use it.",
+			"currentPage": "The name of the page that is shown. The first page is shown when no page has this name.",
+			"fillDirection": "Whether the pages wait next to each other (Horizontal) or above each other (Vertical).",
+			"padding": "The space between two pages.",
+			"sortOrder": "Whether the pages are ordered by their layout order or by their name."
+		}
+	},
+	"ReGui.UISizeConstraint": {
+		"description": "Limits the size of its parent.",
+		"members": {
+			"maxSize": "The largest width and height of the widget, in 720 units.",
+			"minSize": "The smallest width and height of the widget, in 720 units."
+		}
+	},
+	"ReGui.UITableLayout": {
+		"description": "Places the children of its parent as rows (or columns) whose own children are the cells of a table.",
+		"members": {
+			"fillEmptySpaceColumns": "Whether the columns share the width the table does not need.",
+			"fillEmptySpaceRows": "Whether the rows share the height the table does not need.",
+			"majorAxis": "Whether the children of the parent are the rows (RowMajor) or the columns (ColumnMajor).",
+			"padding": "The space between two columns (x) and between two rows (y)."
+		}
+	},
+	"ReGui.Vector2": {
+		"description": "A pair of numbers for 2D values, such as an anchor point."
+	},
+	"ReGui.WidgetDatabase": {
+		"description": "The widget databases of mods: `ReGui/Widgets/Database/widgets.widgetdb` lists widget sets, and each set lists the scripts of its types and widget classes.",
+		"members": {
+			"getSourceFiles": {
+				"description": "Lists every Lua file a mod has in its database, types first, with the file of its descriptions. Use it to make the descriptions with `docs.generate`.",
+				"parameters": {
+					"content": "The mod, like `$CONTENT_<id of the mod>`."
+				}
+			}
+		}
+	},
+	"ReGui.Window": {
+		"description": "A window with a caption bar that can be dragged and resized. Its children go inside the window.",
+		"members": {
+			"maxSize": "The largest size the window can be resized to.",
+			"minSize": "The smallest size the window can be resized to.",
+			"movable": "Whether the window can be dragged by its caption bar.",
+			"snap": "Whether the window snaps to the edges of its parent and of other windows while it is dragged."
+		}
+	},
+	"ReGuiEditor.CustomProperty": {
+		"description": "A JsonGui value of a widget that no property of its type covers, like `NeedMouse`.",
+		"members": {
+			"name": "The JsonGui key",
+			"value": "The value; the JSON text for an `Object`"
+		}
+	},
+	"ReGuiEditor.CustomPropertyType": {
+		"members": {
+			"Object": "A table, like `ContainerData`. The editor edits it as JSON text; the Loader receives a table."
+		}
+	},
+	"ReGuiEditor.LayoutTreeNode": {
+		"members": {
+			"children": "List of child widgets",
+			"name": "Name of the widget",
+			"type": "Type of the widget",
+			"typeDisplayName": "Name of the type to show in the editor",
+			"uniqueId": "Unique ID of the widget"
+		}
+	},
+	"ReGuiEditor.Property": {
+		"description": "A property of a widget in the ReGuiEditor. Properties are used to define the behavior and appearance of widgets in the editor.",
+		"members": {
+			"description": "Description of the property",
+			"displayName": "Name of the property to show in the editor",
+			"name": "Name of the property",
+			"options": "The values of an \"Enum\" property, as strings",
+			"type": "Type of the property"
+		}
+	},
+	"ReGuiEditor.Property.Boolean": {
+		"description": "A property of type \"Boolean\" in the ReGuiEditor. Boolean properties are used to define true/false values for widgets in the editor.",
+		"members": {
+			"default": "Default value of the property (defaults to false)",
+			"falseLabel": "Label to display for the false value (defaults to \"False\")",
+			"placeholder": "Placeholder text to display when the input is empty (defaults to \"\")",
+			"trueLabel": "Label to display for the true value (defaults to \"True\")"
+		}
+	},
+	"ReGuiEditor.Property.Color": {
+		"description": "A property of type \"Color\" in the ReGuiEditor. Color properties are used to define color values for widgets in the editor.",
+		"members": {
+			"allowAlpha": "Whether to allow alpha values (defaults to false)",
+			"default": "Default value of the property (defaults to \"#FFFFFF\")",
+			"placeholder": "Placeholder text to display when the input is empty (defaults to \"\")"
+		}
+	},
+	"ReGuiEditor.Property.Dropdown": {
+		"description": "A property of type \"Dropdown\" in the ReGuiEditor. Dropdown properties are used to define a list of options for widgets in the editor.",
+		"members": {
+			"allowCustom": "Whether to allow custom values (defaults to false)",
+			"default": "Default value of the property (defaults to the first option)",
+			"options": "List of options for the dropdown",
+			"placeholder": "Placeholder text to display when no option is selected (defaults to \"\")"
+		}
+	},
+	"ReGuiEditor.Property.Enum": {
+		"description": "A property of type \"Enum\" in the ReGuiEditor. Enum properties are used to define a list of options for widgets in the editor.",
+		"members": {
+			"default": "Default value of the property (defaults to the first option)",
+			"options": "List of options for the enum",
+			"placeholder": "Placeholder text to display when no option is selected (defaults to \"\")"
+		}
+	},
+	"ReGuiEditor.Property.EnumOption": {
+		"description": "An option of a property of type \"Enum\" in the ReGuiEditor.",
+		"members": {
+			"description": "Description of the option (defaults to \"\")",
+			"name": "Name of the option",
+			"value": "Value of the option. Defaults to the name of the option if not provided."
+		}
+	},
+	"ReGuiEditor.Property.Filepath": {
+		"description": "A property of type \"Filepath\" in the ReGuiEditor. Filepath properties are used to define file or folder paths for widgets in the editor.",
+		"members": {
+			"acceptsFile": "Whether to accept files (defaults to true)",
+			"acceptsFolder": "Whether to accept folders (defaults to false)",
+			"acceptsMultiple": "Whether to accept multiple files/folders (defaults to false)",
+			"default": "Default value of the property (defaults to \"\")",
+			"fileExtensions": "List of accepted file extensions (defaults to no restriction)",
+			"placeholder": "Placeholder text to display when the input is empty (defaults to \"\")"
+		}
+	},
+	"ReGuiEditor.Property.Float": {
+		"description": "A property of type \"Float\" in the ReGuiEditor. Float properties are used to define decimal number values for widgets in the editor.",
+		"members": {
+			"default": "Default value of the property (defaults to 0.0)",
+			"max": "Maximum value of the property (defaults to no maximum)",
+			"min": "Minimum value of the property (defaults to no minimum)",
+			"placeholder": "Placeholder text to display when the input is empty (defaults to \"\")",
+			"step": "Step value for the property (defaults to 0.1)"
+		}
+	},
+	"ReGuiEditor.Property.Integer": {
+		"description": "A property of type \"Integer\" in the ReGuiEditor. Integer properties are used to define whole number values for widgets in the editor.",
+		"members": {
+			"default": "Default value of the property (defaults to 0)",
+			"max": "Maximum value of the property (defaults to no maximum)",
+			"min": "Minimum value of the property (defaults to no minimum)",
+			"placeholder": "Placeholder text to display when the input is empty (defaults to \"\")",
+			"step": "Step value for the property (defaults to 1)"
+		}
+	},
+	"ReGuiEditor.Property.String": {
+		"description": "A property of type \"String\" in the ReGuiEditor. String properties are used to define text-based values for widgets in the editor.",
+		"members": {
+			"default": "Default value of the property (defaults to \"\")",
+			"maxLength": "Maximum length of the string (defaults to no limit)",
+			"placeholder": "Placeholder text to display when the input is empty (defaults to \"\")",
+			"regex": "Regular expression that the string must match (defaults to no regex)",
+			"regexError": "Error message to display if the string does not match the regex (defaults to \"Invalid input\")"
+		}
+	},
+	"ReGuiEditor.Property.UDim": {
+		"description": "A property of type \"UDim\" in the ReGuiEditor. UDim properties are used to define UDim values for widgets in the editor.",
+		"members": {
+			"default": "Default value of the property (defaults to {scale = 0, offset = 0})",
+			"max": "Maximum value of the property (defaults to no maximum)",
+			"min": "Minimum value of the property (defaults to no minimum)",
+			"placeholder": "Placeholder text to display when the input is empty (defaults to {scale = \"\", offset = \"\"})"
+		}
+	},
+	"ReGuiEditor.Property.UDim2": {
+		"description": "A property of type \"UDim2\" in the ReGuiEditor. UDim2 properties are used to define UDim2 values for widgets in the editor.",
+		"members": {
+			"default": "Default value of the property (defaults to {x = {scale = 0, offset = 0}, y = {scale = 0, offset = 0}})",
+			"max": "Maximum value of the property (defaults to no maximum)",
+			"min": "Minimum value of the property (defaults to no minimum)",
+			"placeholder": "Placeholder text to display when the input is empty (defaults to {x = {scale = \"\", offset = \"\"}, y = {scale = \"\", offset = \"\"}})"
+		}
+	},
+	"ReGuiEditor.Property.Vector2": {
+		"description": "A property of type \"Vector2\" in the ReGuiEditor. Vector2 properties are used to define 2D vector values for widgets in the editor.",
+		"members": {
+			"default": "Default value of the property (defaults to {x = 0, y = 0})",
+			"max": "Maximum value of the property (defaults to no maximum)",
+			"min": "Minimum value of the property (defaults to no minimum)",
+			"placeholder": "Placeholder text to display when the input is empty (defaults to {x = \"\", y = \"\"})"
+		}
+	},
+	"ReGuiEditor.Property.Vector3": {
+		"description": "A property of type \"Vector3\" in the ReGuiEditor. Vector3 properties are used to define 3D vector values for widgets in the editor.",
+		"members": {
+			"default": "Default value of the property (defaults to {x = 0, y = 0, z = 0})",
+			"max": "Maximum value of the property (defaults to no maximum)",
+			"min": "Minimum value of the property (defaults to no minimum)",
+			"placeholder": "Placeholder text to display when the input is empty (defaults to {x = \"\", y = \"\", z = \"\"})"
+		}
+	},
+	"ReGuiEditor.PropertyGroup": {
+		"description": "A group of properties in the ReGuiEditor. Property groups are used to organize properties for widgets in the editor.",
+		"members": {
+			"description": "Description of the property group",
+			"displayName": "Name of the property group to show in the editor",
+			"name": "Name of the property group",
+			"properties": "List of properties in the group"
+		}
+	},
+	"ReGuiEditor.PropertyType": {
+		"description": "Type of a property."
+	},
+	"ReGuiEditor.WidgetInfo": {
+		"description": "A widget type in the ReGuiEditor. Widget types are used to define the behavior and appearance of widgets in the editor.",
+		"members": {
+			"description": "Description of the widget type",
+			"displayName": "Name of the widget type to show in the editor",
+			"name": "Name of the widget type",
+			"properties": "List of property groups for the widget type"
+		}
+	},
+	"ReGuiEditor.WidgetProperties": {
+		"description": "Property values grouped by the name of the class that defines them: group name, then property name, then property value"
+	}
+}

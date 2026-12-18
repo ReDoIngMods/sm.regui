@@ -1,17 +1,22 @@
-local InterfaceClass = sm.regui.instances.defineClass("ReGui.ReGuiInterface", "Root interface that owns a JsonGui.")
+--- Root interface that owns a JsonGui.
+local InterfaceClass = sm.regui.instances.defineInstanceClass("ReGui.ReGuiInterface")
 
 function InterfaceClass:onInit()
     self:setParentable(false)
     self:setCustomPropertiesAllowed(false)
-    self:defineField("gui", "JsonGui", "The JsonGui the interface draws to.")
+    --- The JsonGui the interface draws to.
+    self:defineField("gui", "JsonGui")
 end
 
-function InterfaceClass:onCreate()
+---@param self ReGui.ReGuiInterface
+function InterfaceClass.onCreate(self)
     self.gui = sm.jsonGui.createGui({ name = self.name })
 end
 
-function InterfaceClass:onRender(screenWidth, screenHeight, isRoot)
-    local children = sm.regui.UILayout.renderChildren(self, screenWidth, screenHeight)
+---@param self ReGui.ReGuiInterface
+---@diagnostic disable-next-line: unused-local
+function InterfaceClass.onRender(self, screenWidth, screenHeight, isRoot)
+    local children = sm.regui.uiLayout.renderChildren(self, screenWidth, screenHeight)
 
     local layout = {
         Type = "Widget",
@@ -37,11 +42,11 @@ end
 ---Creates a root interface that owns a JsonGui.
 ---@return ReGui.ReGuiInterface
 function sm.regui.createGui()
-    return sm.regui.instances.create("ReGui.ReGuiInterface")
+    return sm.regui.instances.createInstance("ReGui.ReGuiInterface") --[[@as ReGui.ReGuiInterface]]
 end
 
-MetaGenerator.defineFunction(sm.regui, {
+--- Creates a root interface that owns a JsonGui. Shorthand for `sm.regui.instances.createInstance("ReGui.ReGuiInterface")`.
+sm.regui.metaGenerator.defineFunction(sm.regui, {
     name = "createGui",
-    description = "Creates a root interface that owns a JsonGui. Shorthand for `sm.regui.instances.create(\"ReGui.ReGuiInterface\")`.",
     returnType = "ReGui.ReGuiInterface"
 })

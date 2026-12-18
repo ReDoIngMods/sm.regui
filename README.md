@@ -36,7 +36,7 @@ sm.regui (or simply just call it *ReGui*) is a GUI library built on top of JsonG
 - [ ] Advanced Widgets
     - [ ] VideoWidget (inherits: `Widget`)
     - [ ] RichTextBox* (inherits: `TextBox`)
-    - [ ] RichEditBox* (inherits: `RichTextBox`)
+    - [ ] RichEditBox* (inherits: `EditBox`)
     - [ ] TextEditorBox (inherits: `EditBox`)
 
 - [ ] UI Components
@@ -51,11 +51,7 @@ sm.regui (or simply just call it *ReGui*) is a GUI library built on top of JsonG
     - [ ] UIMargin
 
 - [x] Layout System
-    - [x] Create a compact version of .relayout to save space
-    - [x] Implement loading .relayout files
-    - [x] Implement saving .relayout files
+    - [x] Create a compact version of .regui to save space
+    - [x] Implement loading .regui files
+    - [x] Implement saving .regui files
     - [x] Implement loading/saving raw JsonGui files
-
-- [ ] Custom Gui rendering pipelines.
-    - [x] 3D Renderer (basic, on the GPU: boxes and the models of parts, no animation or skeletons)
-    - [ ] 2D Renderer
