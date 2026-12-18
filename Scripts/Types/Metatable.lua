@@ -1,5 +1,6 @@
 sm.regui.tableToMetatable = sm.regui.tableToMetatable or class({__mode = "k"})()
 
+---@diagnostic disable-next-line: lowercase-global
 rawtype = rawtype or type
 
 ---
@@ -21,6 +22,7 @@ function type(v)
     return metatable and (metatable.__type or realType) or realType
 end
 
+---@diagnostic disable-next-line: lowercase-global
 rawenumType = rawenumType or enumType
 
 ---Returns the type of an object as an enum integer. This includes standard Lua types and userdata types specific to this API.
