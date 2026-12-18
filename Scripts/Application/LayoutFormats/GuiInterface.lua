@@ -1,10 +1,8 @@
-local internal = LayoutFormats.internal
+local MAX_DEPTH = LayoutFormats.MAX_DEPTH
+local VIEW_WIDTH_FALLBACK = LayoutFormats.VIEW_WIDTH_FALLBACK
 
-local MAX_DEPTH = internal.MAX_DEPTH
-local VIEW_WIDTH_FALLBACK = internal.VIEW_WIDTH_FALLBACK
-
-local makeUDim2 = internal.makeUDim2
-local makeRelayoutWidget = internal.makeRelayoutWidget
+local makeUDim2 = LayoutFormats.makeUDim2
+local makeRelayoutWidget = LayoutFormats.makeRelayoutWidget
 
 ---The keys WidgetDOM handles itself. Anything else of a JsonGui widget is a MyGUI property.
 local ENGINE_KEYS = {}
@@ -38,7 +36,7 @@ end
 
 ---@param element table A `Widget` element of a GuiInterface layout, as `reguieditor.xml.parse` returns it.
 ---@return table widget A relayout widget.
-function internal.convertGuiInterfaceWidget(element, depth)
+function LayoutFormats.convertGuiInterfaceWidget(element, depth)
     if depth > MAX_DEPTH * 4 then
         error("The widgets are nested too deeply.", 0)
     end
@@ -76,7 +74,7 @@ function internal.convertGuiInterfaceWidget(element, depth)
                 customProperties[child.attributes.key] = child.attributes.value or ""
             end
         elseif child.name == "Widget" then
-            children[#children + 1] = internal.convertGuiInterfaceWidget(child, depth + 1)
+            children[#children + 1] = LayoutFormats.convertGuiInterfaceWidget(child, depth + 1)
         end
     end
 

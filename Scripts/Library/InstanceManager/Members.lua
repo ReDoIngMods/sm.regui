@@ -1,7 +1,5 @@
-local internal = InstanceManager.internal
-
-local BASE_TYPE_NAME = internal.BASE_TYPE_NAME
-local getAccessorName = internal.getAccessorName
+local BASE_TYPE_NAME = InstanceManager.BASE_TYPE_NAME
+local getAccessorName = InstanceManager.getAccessorName
 
 -- BASE INSTANCE --
 
@@ -223,12 +221,12 @@ defineBaseProperty({
     end
 })
 
-internal.INSTANCE_FIELDS = INSTANCE_FIELDS
-internal.INSTANCE_FIELD_META = INSTANCE_FIELD_META
-internal.baseProperties = baseProperties
-internal.baseMembers = baseMembers
-internal.baseFunctionDefinitions = baseFunctionDefinitions
-internal.defineBaseFunction = defineBaseFunction
-internal.findChild = findChild
-internal.addDescendants = addDescendants
-internal.isDescendant = isDescendant
+InstanceManager.INSTANCE_FIELDS = INSTANCE_FIELDS
+InstanceManager.INSTANCE_FIELD_META = INSTANCE_FIELD_META
+InstanceManager.baseProperties = baseProperties
+InstanceManager.baseMembers = baseMembers
+InstanceManager.baseFunctionDefinitions = baseFunctionDefinitions
+InstanceManager.defineBaseFunction = defineBaseFunction
+InstanceManager.findChild = findChild
+InstanceManager.addDescendants = addDescendants
+InstanceManager.isDescendant = isDescendant

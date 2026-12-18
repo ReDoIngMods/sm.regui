@@ -1,9 +1,7 @@
-local internal = LayoutFormats.internal
+local MAX_DEPTH = LayoutFormats.MAX_DEPTH
 
-local MAX_DEPTH = internal.MAX_DEPTH
-
-local makeUDim2 = internal.makeUDim2
-local makeRelayoutWidget = internal.makeRelayoutWidget
+local makeUDim2 = LayoutFormats.makeUDim2
+local makeRelayoutWidget = LayoutFormats.makeRelayoutWidget
 
 ---Where a root widget sits on the screen: the point of the screen and of the widget, as fractions.
 local ANCHOR_POINTS = {
@@ -46,7 +44,7 @@ local JSON_GUI_STRUCTURE = {
 ---@param isRoot boolean
 ---@param depth integer
 ---@return table widget A relayout widget.
-function internal.convertJsonGuiWidget(node, isRoot, depth)
+function LayoutFormats.convertJsonGuiWidget(node, isRoot, depth)
     if type(node) ~= "table" then
         error("A widget is not an object.", 0)
     end
@@ -74,7 +72,7 @@ function internal.convertJsonGuiWidget(node, isRoot, depth)
     local children = {}
     if type(node.Childs) == "table" then
         for index, child in ipairs(node.Childs) do
-            children[index] = internal.convertJsonGuiWidget(child, false, depth + 1)
+            children[index] = LayoutFormats.convertJsonGuiWidget(child, false, depth + 1)
         end
     end
 

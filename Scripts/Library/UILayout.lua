@@ -6,16 +6,13 @@ local math_min = math.min
 local math_floor = math.floor
 local math_ceil = math.ceil
 
-UILayout.internal = {}
 UILayout.placers = {}
-
-local internal = UILayout.internal
 
 local function clamp(value, minimum, maximum)
     return math_max(minimum, math_min(maximum, value))
 end
 
-internal.clamp = clamp
+UILayout.clamp = clamp
 
 ---Returns the first child of the widget that has the given class, or nil.
 ---@param widget ReGui.Instance
@@ -104,7 +101,7 @@ function UILayout.getContentRect(parent, width, height)
 end
 
 ---The children that are drawn, in layout order.
-function internal.getVisualChildren(parent, sortByName)
+function UILayout.getVisualChildren(parent, sortByName)
     local children = {}
     for index, child in ipairs(parent.childList) do
         if not child.instanceClass.isComponent then
@@ -136,7 +133,7 @@ function internal.getVisualChildren(parent, sortByName)
     return children
 end
 
-local getVisualChildren = internal.getVisualChildren
+local getVisualChildren = UILayout.getVisualChildren
 
 local function findLayout(parent)
     for _, child in ipairs(parent.childList) do

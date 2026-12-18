@@ -1,8 +1,6 @@
-local internal = MetaGenerator.internal
-
-local PRIMITIVE_TYPES = internal.PRIMITIVE_TYPES
-local ARITHMETIC_OPERATORS = internal.ARITHMETIC_OPERATORS
-local definitionByTable = internal.definitionByTable
+local PRIMITIVE_TYPES = MetaGenerator.PRIMITIVE_TYPES
+local ARITHMETIC_OPERATORS = MetaGenerator.ARITHMETIC_OPERATORS
+local definitionByTable = MetaGenerator.definitionByTable
 
 local function findDefinition(name)
     for _, definition in pairs(definitionByTable) do
@@ -231,6 +229,6 @@ end
 ---@field fieldDescription string? The description of the field of `sm.regui` that holds the table.
 ---@field assignTo string? An expression that the declaration is assigned to.
 
-internal.enforceFunction = enforceFunction
-internal.enforceFields = enforceFields
-internal.enforceOperators = enforceOperators
+MetaGenerator.enforceFunction = enforceFunction
+MetaGenerator.enforceFields = enforceFields
+MetaGenerator.enforceOperators = enforceOperators

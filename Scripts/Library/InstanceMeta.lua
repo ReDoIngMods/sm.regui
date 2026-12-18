@@ -1,14 +1,12 @@
 ---The EmmyLua meta text of instance classes, of the instances and of the whole library (`ReGui.d.lua`).
-local internal = InstanceManager.internal
-
-local InstanceClass = internal.InstanceClass
-local initializeClass = internal.initializeClass
-local getAccessorName = internal.getAccessorName
-local baseProperties = internal.baseProperties
-local baseFunctionDefinitions = internal.baseFunctionDefinitions
-local INSTANCE_FIELD_META = internal.INSTANCE_FIELD_META
-local BASE_TYPE_NAME = internal.BASE_TYPE_NAME
-local DEFAULT_TYPE_NAME = internal.DEFAULT_TYPE_NAME
+local InstanceClass = InstanceManager.InstanceClass
+local initializeClass = InstanceManager.initializeClass
+local getAccessorName = InstanceManager.getAccessorName
+local baseProperties = InstanceManager.baseProperties
+local baseFunctionDefinitions = InstanceManager.baseFunctionDefinitions
+local INSTANCE_FIELD_META = InstanceManager.INSTANCE_FIELD_META
+local BASE_TYPE_NAME = InstanceManager.BASE_TYPE_NAME
+local DEFAULT_TYPE_NAME = InstanceManager.DEFAULT_TYPE_NAME
 
 local appendDescription = MetaGenerator.appendDescription
 

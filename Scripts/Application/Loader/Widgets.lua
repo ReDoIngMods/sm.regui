@@ -1,5 +1,3 @@
-local internal = LoaderClass.internal
-
 ---Collects the names from `root` down to `target`, which is how the editor's JsonGui finds the widget that was built for an instance.
 ---@param instance ReGui.Instance
 ---@param target ReGui.Instance
@@ -51,7 +49,7 @@ end
 function LoaderClass:getWidgetTypes(parentUniqueId)
     local parent
     if parentUniqueId ~= nil then
-        parent = self.gui and internal.findInstance(self.gui, parentUniqueId)
+        parent = self.gui and LoaderClass.findInstance(self.gui, parentUniqueId)
         if not parent or not parent.instanceClass.childrenAllowed then
             return {}
         end
@@ -104,20 +102,20 @@ function LoaderClass:createWidget(parentUniqueId, widgetType)
         return nil
     end
 
-    local parent = internal.findInstance(self.gui, parentUniqueId)
+    local parent = LoaderClass.findInstance(self.gui, parentUniqueId)
     if not parent then
         return nil
     end
 
-    local snapshot = internal.snapshotInstance(self.gui)
+    local snapshot = LoaderClass.snapshotInstance(self.gui)
     local success, widget = pcall(parent.createWidget, parent, widgetType)
     if not success then
         print("Failed to create " .. tostring(widgetType) .. ": " .. tostring(widget))
         return nil
     end
 
-    internal.commitChange(self, snapshot)
-    internal.renderAfter(self.gui, "creating " .. widget.name)
+    self:commitChange(snapshot)
+    LoaderClass.renderAfter(self.gui, "creating " .. widget.name)
     return widget.uniqueId
 end
 
@@ -129,22 +127,22 @@ function LoaderClass:deleteWidget(uniqueId)
         return false
     end
 
-    local widget = internal.findInstance(self.gui, uniqueId)
+    local widget = LoaderClass.findInstance(self.gui, uniqueId)
     if not widget then
         return false
     end
 
     local name = widget.name
 
-    local snapshot = internal.snapshotInstance(self.gui)
+    local snapshot = LoaderClass.snapshotInstance(self.gui)
     local success, errorMessage = pcall(widget.destroy, widget)
     if not success then
         print("Failed to delete " .. name .. ": " .. tostring(errorMessage))
         return false
     end
 
-    internal.commitChange(self, snapshot)
-    internal.renderAfter(self.gui, "deleting " .. name)
+    self:commitChange(snapshot)
+    LoaderClass.renderAfter(self.gui, "deleting " .. name)
     return true
 end
 
@@ -156,7 +154,7 @@ function LoaderClass:getWidgetBounds(uniqueId)
         return nil
     end
 
-    local widget = internal.findInstance(self.gui, uniqueId)
+    local widget = LoaderClass.findInstance(self.gui, uniqueId)
     if not widget then
         return nil
     end
@@ -190,13 +188,13 @@ function LoaderClass:moveWidget(uniqueId, parentUniqueId, index)
         return false
     end
 
-    local widget = internal.findInstance(self.gui, uniqueId)
-    local parent = internal.findInstance(self.gui, parentUniqueId)
+    local widget = LoaderClass.findInstance(self.gui, uniqueId)
+    local parent = LoaderClass.findInstance(self.gui, parentUniqueId)
     if not widget or not parent then
         return false
     end
 
-    local snapshot = internal.snapshotInstance(self.gui)
+    local snapshot = LoaderClass.snapshotInstance(self.gui)
     local success, errorMessage = pcall(function()
         widget.parent = parent
 
@@ -216,8 +214,8 @@ function LoaderClass:moveWidget(uniqueId, parentUniqueId, index)
         return false
     end
 
-    internal.commitChange(self, snapshot)
-    internal.renderAfter(self.gui, "moving " .. widget.name)
+    self:commitChange(snapshot)
+    LoaderClass.renderAfter(self.gui, "moving " .. widget.name)
     return true
 end
 
@@ -235,12 +233,12 @@ function LoaderClass:copyWidgets(uniqueIds)
             return false
         end
 
-        local widget = internal.findInstance(self.gui, uniqueId)
+        local widget = LoaderClass.findInstance(self.gui, uniqueId)
         if not widget then
             return false
         end
 
-        clipboard[#clipboard + 1] = internal.snapshotInstance(widget)
+        clipboard[#clipboard + 1] = LoaderClass.snapshotInstance(widget)
     end
 
     self.clipboard = clipboard
@@ -255,16 +253,16 @@ function LoaderClass:pasteWidgets(parentUniqueId)
         return nil
     end
 
-    local parent = internal.findInstance(self.gui, parentUniqueId)
+    local parent = LoaderClass.findInstance(self.gui, parentUniqueId)
     if not parent then
         return nil
     end
 
-    local snapshot = internal.snapshotInstance(self.gui)
+    local snapshot = LoaderClass.snapshotInstance(self.gui)
     local success, copies = pcall(function()
         local created = {}
         for _, data in ipairs(self.clipboard) do
-            local copy = internal.buildInstance(data, parent, false)
+            local copy = LoaderClass.buildInstance(data, parent, false)
             copy.name = getFreeName(parent, data.propertyValues.name or copy.name)
 
             created[#created + 1] = copy
@@ -276,7 +274,7 @@ function LoaderClass:pasteWidgets(parentUniqueId)
     if not success then
         print("Failed to paste: " .. tostring(copies))
 
-        internal.restoreSnapshot(self, snapshot)
+        self:restoreSnapshot(snapshot)
         return nil
     end
 
@@ -285,8 +283,8 @@ function LoaderClass:pasteWidgets(parentUniqueId)
         uniqueIds[#uniqueIds + 1] = copy.uniqueId
     end
 
-    internal.commitChange(self, snapshot)
-    internal.renderAfter(self.gui, "pasting " .. #uniqueIds .. " widget(s)")
+    self:commitChange(snapshot)
+    LoaderClass.renderAfter(self.gui, "pasting " .. #uniqueIds .. " widget(s)")
     return uniqueIds
 end
 

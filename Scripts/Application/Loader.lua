@@ -3,25 +3,23 @@ dofile("$CONTENT_DATA/Scripts/Library/LibraryLoader.lua")
 dofile("$CONTENT_DATA/Scripts/Application/LayoutFormats.lua")
 
 LoaderClass = class()
-LoaderClass.internal = {}
 
-local internal = LoaderClass.internal
-internal.WIDGET_TYPE_NAMESPACE = sm.uuid.new("5b9d6f0e-3c1a-4e57-9a52-0f6c2d8e7a41")
-internal.TYPE_NAMESPACE = "ReGui"
-internal.BASE_TYPE_NAME = "ReGui.Instance"
+LoaderClass.WIDGET_TYPE_NAMESPACE = sm.uuid.new("5b9d6f0e-3c1a-4e57-9a52-0f6c2d8e7a41")
+LoaderClass.TYPE_NAMESPACE = "ReGui"
+LoaderClass.BASE_TYPE_NAME = "ReGui.Instance"
 
-internal.RELAYOUT_VERSION = 3
+LoaderClass.RELAYOUT_VERSION = 3
 
 ---@param instance ReGui.Instance
 ---@param uniqueId Uuid
 ---@return ReGui.Instance?
-function internal.findInstance(instance, uniqueId)
+function LoaderClass.findInstance(instance, uniqueId)
     if instance.uniqueId == uniqueId then
         return instance
     end
 
     for _, child in ipairs(instance:getChildren()) do
-        local found = internal.findInstance(child, uniqueId)
+        local found = LoaderClass.findInstance(child, uniqueId)
         if found then
             return found
         end
@@ -44,7 +42,7 @@ function LoaderClass:refresh()
         return
     end
 
-    local copied, snapshot = pcall(internal.snapshotInstance, old)
+    local copied, snapshot = pcall(LoaderClass.snapshotInstance, old)
     local created, gui = pcall(sm.regui.createGui)
     if not copied or not created then
         print("Failed to keep the layout while the scripts reloaded: " .. tostring(copied and gui or snapshot))
@@ -53,7 +51,7 @@ function LoaderClass:refresh()
 
     self.gui = gui
 
-    internal.restoreSnapshot(self, snapshot)
+    self:restoreSnapshot(snapshot)
     pcall(old.destroy, old)
 end
 

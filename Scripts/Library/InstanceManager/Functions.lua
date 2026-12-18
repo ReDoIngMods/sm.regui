@@ -1,12 +1,10 @@
-local internal = InstanceManager.internal
-
-local BASE_TYPE_NAME = internal.BASE_TYPE_NAME
-local DEFAULT_TYPE_NAME = internal.DEFAULT_TYPE_NAME
-local inheritsFrom = internal.inheritsFrom
-local defineBaseFunction = internal.defineBaseFunction
-local findChild = internal.findChild
-local addDescendants = internal.addDescendants
-local isDescendant = internal.isDescendant
+local BASE_TYPE_NAME = InstanceManager.BASE_TYPE_NAME
+local DEFAULT_TYPE_NAME = InstanceManager.DEFAULT_TYPE_NAME
+local inheritsFrom = InstanceManager.inheritsFrom
+local defineBaseFunction = InstanceManager.defineBaseFunction
+local findChild = InstanceManager.findChild
+local addDescendants = InstanceManager.addDescendants
+local isDescendant = InstanceManager.isDescendant
 
 defineBaseFunction({
     name = "createWidget",

@@ -1,11 +1,9 @@
-local internal = LoaderClass.internal
-
 local MAX_UNDO_STEPS = 100
 
 ---Copies a widget with its descendants into plain tables. The values are shared, not cloned: a property is replaced when it changes.
 ---@param instance ReGui.Instance
 ---@return table snapshot
-function internal.snapshotInstance(instance)
+function LoaderClass.snapshotInstance(instance)
     local propertyValues = {}
     for key, value in pairs(instance.propertyValues) do
         if key ~= "parent" then
@@ -21,7 +19,7 @@ function internal.snapshotInstance(instance)
 
     local children = {}
     for index, child in ipairs(instance.childList) do
-        children[index] = internal.snapshotInstance(child)
+        children[index] = LoaderClass.snapshotInstance(child)
     end
 
     return {
@@ -39,7 +37,7 @@ end
 ---@param parent ReGui.Instance
 ---@param keepUniqueIds boolean Whether the widgets keep the unique IDs of the snapshot; a paste needs new ones.
 ---@return ReGui.Instance
-function internal.buildInstance(data, parent, keepUniqueIds)
+function LoaderClass.buildInstance(data, parent, keepUniqueIds)
     local instance = sm.regui.instances.create(data.type)
     copyTableData(data.propertyValues, instance.propertyValues)
     copyTableData(data.customProperties, instance.customProperties)
@@ -52,7 +50,7 @@ function internal.buildInstance(data, parent, keepUniqueIds)
     instance.parent = parent
 
     for _, child in ipairs(data.children) do
-        internal.buildInstance(child, instance, keepUniqueIds)
+        LoaderClass.buildInstance(child, instance, keepUniqueIds)
     end
 
     return instance
@@ -98,7 +96,7 @@ end
 ---Records that the layout changed. `snapshot` is the layout from before the change; inside a change group the group has its own snapshot.
 ---@param self table
 ---@param snapshot table
-function internal.commitChange(self, snapshot)
+function LoaderClass:commitChange(snapshot)
     local history = getHistory(self)
     if history.groupDepth > 0 then
         history.groupChanged = true
@@ -112,7 +110,7 @@ end
 ---Draws the layout again after the editor changed it. A failure is printed, not thrown: the change itself already happened.
 ---@param gui ReGui.ReGuiInterface
 ---@param action string What changed, for the message.
-function internal.renderAfter(gui, action)
+function LoaderClass.renderAfter(gui, action)
     -- Forced: the widgets get every property again, so what the layout says is what is drawn, whatever an earlier render left.
     local success, errorMessage = pcall(gui.render, gui, true)
     if not success then
@@ -123,7 +121,7 @@ end
 ---Restores the layout to a snapshot: the children of the root are rebuilt with the same unique IDs, so the selection survives.
 ---@param self table
 ---@param snapshot table
-function internal.restoreSnapshot(self, snapshot)
+function LoaderClass:restoreSnapshot(snapshot)
     local root = self.gui
     root:clearAllChildren()
 
@@ -138,10 +136,10 @@ function internal.restoreSnapshot(self, snapshot)
     end
 
     for _, child in ipairs(snapshot.children) do
-        internal.buildInstance(child, root, true)
+        LoaderClass.buildInstance(child, root, true)
     end
 
-    internal.renderAfter(root, "restoring the layout")
+    LoaderClass.renderAfter(root, "restoring the layout")
 end
 
 ---Called when the editor starts a change that is made of several calls, like moving a widget by changing its position and size.
@@ -149,7 +147,7 @@ end
 function LoaderClass:beginChangeGroup()
     local history = getHistory(self)
     if history.groupDepth == 0 and self.gui then
-        history.groupSnapshot = internal.snapshotInstance(self.gui)
+        history.groupSnapshot = LoaderClass.snapshotInstance(self.gui)
         history.groupChanged = false
     end
 
@@ -180,11 +178,11 @@ function LoaderClass:undo()
         return false
     end
 
-    local current = internal.snapshotInstance(self.gui)
+    local current = LoaderClass.snapshotInstance(self.gui)
     current.version = self.currentVersion or 0
     history.redo[#history.redo + 1] = current
 
-    internal.restoreSnapshot(self, snapshot)
+    self:restoreSnapshot(snapshot)
 
     self.currentVersion = snapshot.version or 0
     return true
@@ -199,11 +197,11 @@ function LoaderClass:redo()
         return false
     end
 
-    local current = internal.snapshotInstance(self.gui)
+    local current = LoaderClass.snapshotInstance(self.gui)
     current.version = self.currentVersion or 0
     history.undo[#history.undo + 1] = current
 
-    internal.restoreSnapshot(self, snapshot)
+    self:restoreSnapshot(snapshot)
     self.currentVersion = snapshot.version or 0
     return true
 end

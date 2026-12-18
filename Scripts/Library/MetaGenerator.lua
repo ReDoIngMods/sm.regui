@@ -19,15 +19,11 @@ local PRIMITIVE_TYPES = {
 local definitionByTable = {}
 local definedTables = {}
 
-MetaGenerator.internal = {
-    ARITHMETIC_OPERATORS = ARITHMETIC_OPERATORS,
-    COMPARISON_OPERATORS = COMPARISON_OPERATORS,
-    PRIMITIVE_TYPES = PRIMITIVE_TYPES,
-    definitionByTable = definitionByTable,
-    definedTables = definedTables
-}
-
-local internal = MetaGenerator.internal
+MetaGenerator.ARITHMETIC_OPERATORS = ARITHMETIC_OPERATORS
+MetaGenerator.COMPARISON_OPERATORS = COMPARISON_OPERATORS
+MetaGenerator.PRIMITIVE_TYPES = PRIMITIVE_TYPES
+MetaGenerator.definitionByTable = definitionByTable
+MetaGenerator.definedTables = definedTables
 
 ---Appends a description as comment lines, unless it is empty.
 ---@param lines string[] The lines of the meta file.
@@ -117,9 +113,9 @@ end
 
 dofile("$CONTENT_DATA/Scripts/Library/MetaGenerator/Enforcement.lua")
 
-local enforceFunction = internal.enforceFunction
-local enforceFields = internal.enforceFields
-local enforceOperators = internal.enforceOperators
+local enforceFunction = MetaGenerator.enforceFunction
+local enforceFields = MetaGenerator.enforceFields
+local enforceOperators = MetaGenerator.enforceOperators
 
 ---Describes a table of the library, and enforces the declaration on it.
 ---@param tbl table The table that is described.

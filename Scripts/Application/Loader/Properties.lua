@@ -1,5 +1,3 @@
-local internal = LoaderClass.internal
-
 ---Maps the type names of an instance property to the type the editor shows it as.
 local PROPERTY_TYPES = {
     string = "String",
@@ -62,7 +60,7 @@ end
 local function getPropertyGroups(instanceClass)
     local groups = {
         {
-            name = internal.BASE_TYPE_NAME,
+            name = LoaderClass.BASE_TYPE_NAME,
             displayName = "Instance",
             description = "Base type of every instance.",
             properties = {
@@ -129,7 +127,7 @@ function LoaderClass:getWidgetInfo(widgetType)
         name = instanceClass.typename,
         displayName = instanceClass:getDisplayName(),
         description = instanceClass.description,
-        uniqueId = sm.uuid.generateNamed(internal.WIDGET_TYPE_NAMESPACE, instanceClass.typename),
+        uniqueId = sm.uuid.generateNamed(LoaderClass.WIDGET_TYPE_NAMESPACE, instanceClass.typename),
         properties = getPropertyGroups(instanceClass)
     }
 end
@@ -143,7 +141,7 @@ function LoaderClass:getWidgetProperties(uniqueId)
         return nil
     end
 
-    local instance = internal.findInstance(self.gui, uniqueId)
+    local instance = LoaderClass.findInstance(self.gui, uniqueId)
     if not instance then
         return nil
     end
@@ -171,7 +169,7 @@ function LoaderClass:setWidgetProperty(uniqueId, propertyName, propertyValue)
         return false
     end
 
-    local instance = internal.findInstance(self.gui, uniqueId)
+    local instance = LoaderClass.findInstance(self.gui, uniqueId)
     if not instance then
         return false
     end
@@ -190,7 +188,7 @@ function LoaderClass:setWidgetProperty(uniqueId, propertyName, propertyValue)
         return false
     end
 
-    local snapshot = internal.snapshotInstance(self.gui)
+    local snapshot = LoaderClass.snapshotInstance(self.gui)
 
     local success, result = pcall(function()
         local converter = VALUE_CONVERTERS[propertyType]
@@ -202,7 +200,7 @@ function LoaderClass:setWidgetProperty(uniqueId, propertyName, propertyValue)
         return false
     end
 
-    internal.commitChange(self, snapshot)
+    self:commitChange(snapshot)
 
     local rendered, renderError = pcall(self.gui.render, self.gui, true)
     if not rendered then
@@ -263,7 +261,7 @@ function LoaderClass:getCustomProperties(uniqueId)
         return nil
     end
 
-    local instance = internal.findInstance(self.gui, uniqueId)
+    local instance = LoaderClass.findInstance(self.gui, uniqueId)
     if not instance or not instance.instanceClass.customPropertiesAllowed then
         return nil
     end
@@ -303,7 +301,7 @@ function LoaderClass:setCustomProperty(uniqueId, name, value)
         return false
     end
 
-    local instance = internal.findInstance(self.gui, uniqueId)
+    local instance = LoaderClass.findInstance(self.gui, uniqueId)
     if not instance or not instance.instanceClass.customPropertiesAllowed then
         return false
     end
@@ -312,11 +310,11 @@ function LoaderClass:setCustomProperty(uniqueId, name, value)
         return true
     end
 
-    local snapshot = internal.snapshotInstance(self.gui)
+    local snapshot = LoaderClass.snapshotInstance(self.gui)
     instance.customProperties[name] = deepCopy(value)
 
-    internal.commitChange(self, snapshot)
-    internal.renderAfter(self.gui, "setting " .. name)
+    self:commitChange(snapshot)
+    LoaderClass.renderAfter(self.gui, "setting " .. name)
 
     return true
 end
@@ -330,16 +328,16 @@ function LoaderClass:removeCustomProperty(uniqueId, name)
         return false
     end
 
-    local instance = internal.findInstance(self.gui, uniqueId)
+    local instance = LoaderClass.findInstance(self.gui, uniqueId)
     if not instance or instance.customProperties[name] == nil then
         return false
     end
 
-    local snapshot = internal.snapshotInstance(self.gui)
+    local snapshot = LoaderClass.snapshotInstance(self.gui)
     instance.customProperties[name] = nil
 
-    internal.commitChange(self, snapshot)
-    internal.renderAfter(self.gui, "removing " .. name)
+    self:commitChange(snapshot)
+    LoaderClass.renderAfter(self.gui, "removing " .. name)
 
     return true
 end

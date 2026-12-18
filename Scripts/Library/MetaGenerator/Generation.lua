@@ -1,9 +1,7 @@
-local internal = MetaGenerator.internal
-
-local ARITHMETIC_OPERATORS = internal.ARITHMETIC_OPERATORS
-local COMPARISON_OPERATORS = internal.COMPARISON_OPERATORS
-local definitionByTable = internal.definitionByTable
-local definedTables = internal.definedTables
+local ARITHMETIC_OPERATORS = MetaGenerator.ARITHMETIC_OPERATORS
+local COMPARISON_OPERATORS = MetaGenerator.COMPARISON_OPERATORS
+local definitionByTable = MetaGenerator.definitionByTable
+local definedTables = MetaGenerator.definedTables
 
 local function getOperators(tbl, typeName)
     local operators = {}

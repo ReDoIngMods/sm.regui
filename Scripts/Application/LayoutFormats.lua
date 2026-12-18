@@ -2,17 +2,9 @@
 ---The relayout is the one the editor works with; the other two are converted when they are opened and when they are saved.
 LayoutFormats = {}
 
-local RELAYOUT_VERSION = 3
-local MAX_DEPTH = 16
-local VIEW_WIDTH_FALLBACK = 1280
-
-LayoutFormats.internal = {
-    RELAYOUT_VERSION = RELAYOUT_VERSION,
-    MAX_DEPTH = MAX_DEPTH,
-    VIEW_WIDTH_FALLBACK = VIEW_WIDTH_FALLBACK
-}
-
-local internal = LayoutFormats.internal
+LayoutFormats.RELAYOUT_VERSION = 3
+LayoutFormats.MAX_DEPTH = 16
+LayoutFormats.VIEW_WIDTH_FALLBACK = 1280
 
 ---@param path string
 ---@return "relayout"|"jsongui"|"guiinterface"
@@ -27,7 +19,7 @@ function LayoutFormats.getFormat(path)
     return "relayout"
 end
 
-function internal.makeUDim2(scaleX, offsetX, scaleY, offsetY)
+function LayoutFormats.makeUDim2(scaleX, offsetX, scaleY, offsetY)
     return {
         x = {
             scale = scaleX,
@@ -40,7 +32,7 @@ function internal.makeUDim2(scaleX, offsetX, scaleY, offsetY)
     }
 end
 
-function internal.makeRelayoutWidget(name, skin, position, size, anchorX, anchorY, customProperties, children)
+function LayoutFormats.makeRelayoutWidget(name, skin, position, size, anchorX, anchorY, customProperties, children)
     local widget = {
         type = "Frame",
         properties = {
@@ -82,8 +74,8 @@ function LayoutFormats.readAsRelayout(path)
         end
 
         return {
-            version = RELAYOUT_VERSION,
-            data = { internal.convertJsonGuiWidget(document, true, 0) }
+            version = LayoutFormats.RELAYOUT_VERSION,
+            data = { LayoutFormats.convertJsonGuiWidget(document, true, 0) }
         }
     end
 
@@ -96,7 +88,7 @@ function LayoutFormats.readAsRelayout(path)
         local data = {}
         for _, element in ipairs(root.children) do
             if element.name == "Widget" then
-                data[#data + 1] = internal.convertGuiInterfaceWidget(element, 0)
+                data[#data + 1] = LayoutFormats.convertGuiInterfaceWidget(element, 0)
             end
         end
 
@@ -105,7 +97,7 @@ function LayoutFormats.readAsRelayout(path)
         end
 
         return {
-            version = RELAYOUT_VERSION,
+            version = LayoutFormats.RELAYOUT_VERSION,
             data = data
         }
     end

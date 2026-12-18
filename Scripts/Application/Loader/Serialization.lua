@@ -1,5 +1,3 @@
-local internal = LoaderClass.internal
-
 ---@param instanceClass InstanceClass
 ---@param name string
 ---@return table?
@@ -112,7 +110,7 @@ local function serializeInstance(instance)
     local typeName = instance.instanceClass.typename
 
     local node = {
-        type = typeName:gsub("^" .. internal.TYPE_NAMESPACE .. "%.", ""),
+        type = typeName:gsub("^" .. LoaderClass.TYPE_NAMESPACE .. "%.", ""),
         name = instance.name,
         properties = properties
     }
@@ -153,7 +151,7 @@ local function serializeLayout(self, path, format)
         end
 
         return sm.json.writeJsonString({
-            version = internal.RELAYOUT_VERSION,
+            version = LoaderClass.RELAYOUT_VERSION,
             metadata = {
                 filename = path
             },

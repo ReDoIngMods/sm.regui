@@ -1,12 +1,10 @@
-local internal = InstanceManager.internal
-
-local InstanceClass = internal.InstanceClass
-local getAccessorName = internal.getAccessorName
-local humanize = internal.humanize
-local inheritsFrom = internal.inheritsFrom
-local INSTANCE_FIELDS = internal.INSTANCE_FIELDS
-local baseProperties = internal.baseProperties
-local baseMembers = internal.baseMembers
+local InstanceClass = InstanceManager.InstanceClass
+local getAccessorName = InstanceManager.getAccessorName
+local humanize = InstanceManager.humanize
+local inheritsFrom = InstanceManager.inheritsFrom
+local INSTANCE_FIELDS = InstanceManager.INSTANCE_FIELDS
+local baseProperties = InstanceManager.baseProperties
+local baseMembers = InstanceManager.baseMembers
 
 function InstanceClass:defineProperty(name, types, description, displayName)
     ErrorHandler.checkCondition("defineProperty", name:match("^%l") ~= nil, 2,

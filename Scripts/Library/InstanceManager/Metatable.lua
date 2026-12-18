@@ -1,12 +1,10 @@
-local internal = InstanceManager.internal
+local InstanceClass = InstanceManager.InstanceClass
+local getAccessorName = InstanceManager.getAccessorName
+local getCreateShorthand = InstanceManager.getCreateShorthand
+local baseProperties = InstanceManager.baseProperties
+local baseMembers = InstanceManager.baseMembers
 
-local InstanceClass = internal.InstanceClass
-local getAccessorName = internal.getAccessorName
-local getCreateShorthand = internal.getCreateShorthand
-local baseProperties = internal.baseProperties
-local baseMembers = internal.baseMembers
-
-function internal.createInstanceMetatable(instanceClass)
+function InstanceManager.createInstanceMetatable(instanceClass)
     local typeName = instanceClass.typename
     local typeId = instanceClass:getTypeId()
     local properties = {}

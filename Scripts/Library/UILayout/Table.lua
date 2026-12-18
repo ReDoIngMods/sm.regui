@@ -1,5 +1,4 @@
 local UILayout = sm.regui.UILayout
-local internal = UILayout.internal
 
 local math_max = math.max
 
@@ -14,7 +13,7 @@ local function placeTable(tableLayout, items, x0, y0, width, height, placements)
     local lines = {}
     local slotCount = 0
     for lineIndex, line in ipairs(items) do
-        local cells = internal.getVisualChildren(line, false)
+        local cells = UILayout.getVisualChildren(line, false)
         local footprints = {}
         for slot, cell in ipairs(cells) do
             local cellWidth, cellHeight = resolveSize(cell, width, height)

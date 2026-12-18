@@ -200,18 +200,14 @@ local function inheritsFrom(instanceClass, typeName)
     return false
 end
 
-InstanceManager.internal = {
-    InstanceClass = InstanceClass,
-    initializeClass = initializeClass,
-    getAccessorName = getAccessorName,
-    inheritsFrom = inheritsFrom,
-    humanize = humanize,
-    getCreateShorthand = getCreateShorthand,
-    BASE_TYPE_NAME = BASE_TYPE_NAME,
-    DEFAULT_TYPE_NAME = DEFAULT_TYPE_NAME
-}
-
-local internal = InstanceManager.internal
+InstanceManager.InstanceClass = InstanceClass
+InstanceManager.initializeClass = initializeClass
+InstanceManager.getAccessorName = getAccessorName
+InstanceManager.inheritsFrom = inheritsFrom
+InstanceManager.humanize = humanize
+InstanceManager.getCreateShorthand = getCreateShorthand
+InstanceManager.BASE_TYPE_NAME = BASE_TYPE_NAME
+InstanceManager.DEFAULT_TYPE_NAME = DEFAULT_TYPE_NAME
 
 dofile("$CONTENT_DATA/Scripts/Library/InstanceManager/Members.lua")
 dofile("$CONTENT_DATA/Scripts/Library/InstanceManager/Functions.lua")
@@ -224,7 +220,7 @@ function InstanceClass:createInstance()
     initializeClass(self)
 
     if not self.instanceMetatable then
-        self.instanceMetatable = internal.createInstanceMetatable(self)
+        self.instanceMetatable = InstanceManager.createInstanceMetatable(self)
     end
 
     local className = self.typename:match("[^%.]+$")
