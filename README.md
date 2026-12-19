@@ -39,19 +39,24 @@ sm.regui (or simply just call it *ReGui*) is a GUI library built on top of JsonG
     - [ ] RichEditBox* (inherits: `EditBox`)
     - [ ] TextEditorBox (inherits: `EditBox`)
 
-- [ ] UI Components
-    - [ ] UIAspectRatioConstraint
-    - [ ] UISizeConstraint
-    - [ ] UIFlexItem
-    - [ ] UIGridLayout
-    - [ ] UIListLayout
-    - [ ] UIPageLayout
-    - [ ] UITableLayout*
-    - [ ] UIPadding
-    - [ ] UIMargin
+- [x] UI Components
+    - [x] UIAspectRatioConstraint
+    - [x] UISizeConstraint
+    - [x] UIFlexItem
+    - [x] UIGridLayout
+    - [x] UIListLayout
+    - [x] UIPageLayout
+    - [x] UITableLayout*
+    - [x] UIPadding
+    - [x] UIMargin
 
 - [x] Layout System
     - [x] Create a compact version of .regui to save space
     - [x] Implement loading .regui files
     - [x] Implement saving .regui files
     - [x] Implement loading/saving raw JsonGui files
+
+- [x] Addons and tooling
+    - [x] Widget databases (`.widgetdb` and `.widgetset`) so mods can add their own widgets
+    - [x] Widget and property descriptions written as doc comments, generated into JSON and the LuaLS meta files
+    - [x] Library passes LuaLS diagnostics without suppressing them in the workspace settings
