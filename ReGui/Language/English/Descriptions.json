@@ -472,7 +472,6 @@
 			"fadeTime": "How long a `fade` or `pitch` cut-off takes, in seconds.",
 			"frame": "The playhead as a frame number, from 0: the slider. It moves with `time`, and setting it jumps to that frame.",
 			"getDuration": "The length of the video in seconds; 0 when it could not be read.",
-			"getTime": "The seconds into the video.",
 			"isFinished": "Whether the video played to its end (a video that loops never does).",
 			"isPlaying": "Whether the video is playing.",
 			"lastFrame": "The number of the last frame of the video. It is the end of the `frame` slider; changing it does nothing.",

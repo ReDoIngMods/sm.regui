@@ -112,11 +112,6 @@ function VideoWidgetClass:onInit()
         sm.regui.video.setTime(video, seconds)
     end)
 
-    --- The seconds into the video.
-    self:defineMethod("getTime", function(video)
-        return video.videoTime
-    end, "number")
-
     --- The length of the video in seconds; 0 when it could not be read.
     self:defineMethod("getDuration", function(video)
         local manifest = video.videoManifest

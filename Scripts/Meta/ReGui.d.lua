@@ -1654,10 +1654,6 @@ function ReGui_VideoWidget:setVolume(value) end
 ---@return number
 function ReGui_VideoWidget:getDuration() end
 
----The seconds into the video.
----@return number
-function ReGui_VideoWidget:getTime() end
-
 ---Whether the video played to its end (a video that loops never does).
 ---@return boolean
 function ReGui_VideoWidget:isFinished() end
