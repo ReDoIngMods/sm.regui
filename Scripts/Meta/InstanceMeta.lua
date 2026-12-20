@@ -163,6 +163,7 @@ function sm.regui.instanceManager.InstanceClass:generateMeta()
 
         sm.regui.metaGenerator.appendFunction(lines, variableName, {
             name = name,
+            parameters = definition.parameters,
             returnType = definition.returnType
         }, self.typename)
     end
@@ -354,12 +355,14 @@ sm.regui.metaGenerator.defineType(sm.regui.instanceManager.InstanceClass, {
         },
         --- Adds a function that every instance of the class has. Its first argument is the instance.
         ---@arg returnType The EmmyLua type the function returns.
+        ---@arg parameters The parameters after the instance, as `{ name, type }` pairs, for the meta file: `{ { "seconds", "number" } }`. A name ending in `?` is optional.
         {
             name = "defineMethod",
             parameters = {
                 { "name", "string" },
                 { "func", "function" },
-                { "returnType?", "string" }
+                { "returnType?", "string" },
+                { "parameters?", "string[][]" }
             }
         },
         --- Creates an instance, without a parent, and calls `onCreate` on it.

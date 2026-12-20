@@ -808,13 +808,14 @@ function InstanceClass:setPropertyRange(name, minimum, maximum)
     end
 end
 
-function InstanceClass:defineMethod(name, func, returnType)
+function InstanceClass:defineMethod(name, func, returnType, parameters)
     sm.regui.errorHandler.checkArgumentCondition("defineMethod", name:match("^%l") ~= nil, 2, "The name '" .. name .. "' must be camelCase, starting with a lowercase letter.", 3)
     sm.regui.errorHandler.checkArgumentCondition("defineMethod", not (INSTANCE_FIELDS[name] or baseProperties[name] or baseMembers[name]), 2, "The name '" .. name .. "' is used by every instance.", 3)
 
     self.methodDefinitions[name] = {
         func = func,
-        returnType = returnType
+        returnType = returnType,
+        parameters = parameters
     }
 
     self.instanceMetatable = false

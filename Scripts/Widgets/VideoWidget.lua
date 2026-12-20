@@ -108,9 +108,10 @@ function VideoWidgetClass:onInit()
     end)
 
     --- Jumps to a time in the video, in seconds from the start (limited to the length of the video). The sound restarts there when the video is playing.
+    ---@arg seconds The time to jump to, in seconds from the start.
     self:defineMethod("seek", function(video, seconds)
         sm.regui.video.setTime(video, seconds)
-    end)
+    end, nil, { { "seconds", "number" } })
 
     --- The length of the video in seconds; 0 when it could not be read.
     self:defineMethod("getDuration", function(video)
@@ -133,9 +134,10 @@ function VideoWidgetClass:onInit()
     end, "boolean")
 
     --- Sets the function that is called with the widget when the video ends. Nil removes it.
+    ---@arg callback Called with the widget, or nil to remove it.
     self:defineMethod("setOnEnded", function(video, callback)
         video.videoOnEnded = callback
-    end)
+    end, nil, { { "callback", "fun(video: ReGui.VideoWidget)|nil" } })
 end
 
 ---@param self ReGui.VideoWidget

@@ -375,7 +375,8 @@ function InstanceClass:defineField(name, typeName) end
 ---@param name string
 ---@param func function
 ---@param returnType? string The EmmyLua type the function returns.
-function InstanceClass:defineMethod(name, func, returnType) end
+---@param parameters? string[][] The parameters after the instance, as `{ name, type }` pairs, for the meta file: `{ { "seconds", "number" } }`. A name ending in `?` is optional.
+function InstanceClass:defineMethod(name, func, returnType, parameters) end
 
 ---Creates an instance, without a parent, and calls `onCreate` on it.
 ---@return ReGui.Instance
@@ -1669,10 +1670,12 @@ function ReGui_VideoWidget:pause() end
 function ReGui_VideoWidget:play() end
 
 ---Jumps to a time in the video, in seconds from the start (limited to the length of the video). The sound restarts there when the video is playing.
-function ReGui_VideoWidget:seek() end
+---@param seconds number The time to jump to, in seconds from the start.
+function ReGui_VideoWidget:seek(seconds) end
 
 ---Sets the function that is called with the widget when the video ends. Nil removes it.
-function ReGui_VideoWidget:setOnEnded() end
+---@param callback fun(video: ReGui.VideoWidget)|nil Called with the widget, or nil to remove it.
+function ReGui_VideoWidget:setOnEnded(callback) end
 
 ---Stops the video and goes back to the first picture.
 function ReGui_VideoWidget:stop() end

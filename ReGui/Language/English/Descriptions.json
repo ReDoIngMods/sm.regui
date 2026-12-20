@@ -20,6 +20,7 @@
 			"defineMethod": {
 				"description": "Adds a function that every instance of the class has. Its first argument is the instance.",
 				"parameters": {
+					"parameters": "The parameters after the instance, as `{ name, type }` pairs, for the meta file: `{ { \"seconds\", \"number\" } }`. A name ending in `?` is optional.",
 					"returnType": "The EmmyLua type the function returns."
 				}
 			},
@@ -482,8 +483,18 @@
 			"play": "Starts the video, or continues it. A video that ended starts again from the beginning.",
 			"playing": "Whether the video is playing. A video that is set to play starts at the first draw.",
 			"preloadTime": "How many seconds of video ahead of the playhead are loaded early, so showing a sheet does not stall. A busy video needs about two; more costs memory (a sheet is about 15 MB of texture at 720p).",
-			"seek": "Jumps to a time in the video, in seconds from the start (limited to the length of the video). The sound restarts there when the video is playing.",
-			"setOnEnded": "Sets the function that is called with the widget when the video ends. Nil removes it.",
+			"seek": {
+				"description": "Jumps to a time in the video, in seconds from the start (limited to the length of the video). The sound restarts there when the video is playing.",
+				"parameters": {
+					"seconds": "The time to jump to, in seconds from the start."
+				}
+			},
+			"setOnEnded": {
+				"description": "Sets the function that is called with the widget when the video ends. Nil removes it.",
+				"parameters": {
+					"callback": "Called with the widget, or nil to remove it."
+				}
+			},
 			"sound": "Whether the soundtrack plays with the picture (when the video has one and the game can play it).",
 			"source": "The video folder, like `$CONTENT_DATA/Videos/intro.revideo`. `$CONTENT_DATA` is the mod that builds the interface.",
 			"speed": "How fast it plays; 1 is normal speed.",
