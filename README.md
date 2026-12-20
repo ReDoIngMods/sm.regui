@@ -24,7 +24,8 @@ sm.regui (or simply just call it *ReGui*) is a GUI library built on top of JsonG
     - [x] Frame
     - [x] Label (inherits: `GuiObject`)
     - [x] Button (inherits: `Label`)
-    - [x] Image (inherits: `GuiObject`)
+    - [x] ImageBox (the base of Image and VideoWidget, inherits: `GuiObject`)
+    - [x] Image (inherits: `ImageBox`)
     - [x] EditBox (inherits: `Label`)
     - [x] ProgressBar (inherits: `GuiObject`)
     - [x] ScrollView (inherits: `GuiObject`)
@@ -34,7 +35,7 @@ sm.regui (or simply just call it *ReGui*) is a GUI library built on top of JsonG
     - [x] EffectBox, PreviewBox, JsonContainerBox, HorizontalSliderBox (the game's own widgets, inherit: `GuiObject`)
 
 - [ ] Advanced Widgets
-    - [ ] VideoWidget (inherits: `Widget`)
+    - [x] VideoWidget (inherits: `ImageBox`): plays `.revideo` folders made by the ReGui Editor (`File > Convert Video`), with a soundtrack, seeking, speed, pitch and loop
     - [ ] RichTextBox* (inherits: `TextBox`)
     - [ ] RichEditBox* (inherits: `EditBox`)
     - [ ] TextEditorBox (inherits: `EditBox`)
@@ -60,3 +61,5 @@ sm.regui (or simply just call it *ReGui*) is a GUI library built on top of JsonG
     - [x] Widget databases (`.widgetdb` and `.widgetset`) so mods can add their own widgets
     - [x] Widget and property descriptions written as doc comments, generated into JSON and the LuaLS meta files
     - [x] Library passes LuaLS diagnostics without suppressing them in the workspace settings
+    - [x] Number properties can have a range (`setPropertyRange`), which the editor shows as a slider
+    - [x] Methods made with `defineMethod` can document their parameters in the meta file
