@@ -773,6 +773,41 @@ function InstanceClass:setPropertyOptions(name, options)
     end
 end
 
+--- Lets the editor pick the value of a string property from files: a button next to the text field, and a drop target. `kind` says what is picked; the editor knows "video" (a `.revideo` folder, or a video file that it converts first).
+function InstanceClass:setPropertyPicker(name, kind)
+    local definition = self.propertyDefinitions[name]
+    sm.regui.errorHandler.checkArgumentCondition("setPropertyPicker", definition ~= nil, 2, "The property '" .. tostring(name) .. "' is not defined by '" .. self.typename .. "'.", 3)
+    sm.regui.errorHandler.checkArgumentCondition("setPropertyPicker", type(kind) == "string" and kind ~= "", 3, "The kind of the picker has to be a string.", 3)
+
+    definition.picker = kind
+
+    self.instanceMetatable = false
+
+    for _, instanceClass in pairs(sm.regui.instanceManager.instanceClasses) do
+        if inheritsFrom(instanceClass, self.typename) then
+            instanceClass.instanceMetatable = false
+        end
+    end
+end
+
+--- Gives a number property a range: the editor shows a slider next to the number field. A value outside the range can still be typed and set.
+--- The maximum can be the name of another number property of the class, and the slider then goes up to that property's value on each widget.
+function InstanceClass:setPropertyRange(name, minimum, maximum)
+    local definition = self.propertyDefinitions[name]
+    sm.regui.errorHandler.checkArgumentCondition("setPropertyRange", definition ~= nil, 2, "The property '" .. tostring(name) .. "' is not defined by '" .. self.typename .. "'.", 3)
+    sm.regui.errorHandler.checkArgumentCondition("setPropertyRange", type(minimum) == "number" and (type(maximum) == "string" or (type(maximum) == "number" and minimum < maximum)), 3, "The range has to be a minimum and a larger maximum, or the name of a property for the maximum.", 3)
+
+    definition.range = { minimum, maximum }
+
+    self.instanceMetatable = false
+
+    for _, instanceClass in pairs(sm.regui.instanceManager.instanceClasses) do
+        if inheritsFrom(instanceClass, self.typename) then
+            instanceClass.instanceMetatable = false
+        end
+    end
+end
+
 function InstanceClass:defineMethod(name, func, returnType)
     sm.regui.errorHandler.checkArgumentCondition("defineMethod", name:match("^%l") ~= nil, 2, "The name '" .. name .. "' must be camelCase, starting with a lowercase letter.", 3)
     sm.regui.errorHandler.checkArgumentCondition("defineMethod", not (INSTANCE_FIELDS[name] or baseProperties[name] or baseMembers[name]), 2, "The name '" .. name .. "' is used by every instance.", 3)

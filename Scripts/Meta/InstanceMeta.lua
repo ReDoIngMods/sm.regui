@@ -286,6 +286,17 @@ sm.regui.metaGenerator.defineType(sm.regui.instanceManager.InstanceClass, {
             name = "setPropertyOptions",
             parameters = { { "name", "string" }, { "options", "string[]" } }
         },
+        --- Lets the editor pick the value of a string property from files: a button next to the text field, and a drop target. `kind` says what is picked; the editor knows "video" (a `.revideo` folder, or a video file that it converts first).
+        {
+            name = "setPropertyPicker",
+            parameters = { { "name", "string" }, { "kind", "string" } }
+        },
+        --- Gives a number property a range: the editor shows a slider next to the number field. A value outside the range can still be typed and set.
+        --- The maximum can be the name of another number property of the class: the slider then goes up to that property's value on each widget.
+        {
+            name = "setPropertyRange",
+            parameters = { { "name", "string" }, { "minimum", "number" }, { "maximum", "number|string" } }
+        },
         --- Whether instances of this class can have custom properties. A derived class inherits it from its base class. Defaults to true.
         {
             name = "areCustomPropertiesAllowed",

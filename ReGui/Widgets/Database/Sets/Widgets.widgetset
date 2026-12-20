@@ -6,6 +6,7 @@
         "$CONTENT_DATA/Scripts/Widgets/Button.lua",
         "$CONTENT_DATA/Scripts/Widgets/EditBox.lua",
         "$CONTENT_DATA/Scripts/Widgets/Image.lua",
+        "$CONTENT_DATA/Scripts/Widgets/VideoWidget.lua",
         "$CONTENT_DATA/Scripts/Widgets/ProgressBar.lua",
         "$CONTENT_DATA/Scripts/Widgets/ScrollView.lua",
         "$CONTENT_DATA/Scripts/Widgets/HyperText.lua",

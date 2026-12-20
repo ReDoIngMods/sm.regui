@@ -57,6 +57,12 @@ function LoaderClass:update(deltaTime)
 
 end
 
+--- Called many times a second, with the real time since the last call. Moves the videos on.
+---@param deltaTime number The time in seconds since the last call.
+function LoaderClass:frame(deltaTime)
+    sm.regui.update(deltaTime)
+end
+
 --- Called on a 40 TPS interval. Recommended to put your non-render logic here.
 function LoaderClass:tick()
 
@@ -214,6 +220,19 @@ local function getPropertyGroups(instanceClass)
                     description = sm.regui.docs.get(class.typename, name),
                     type = propertyType
                 }
+
+                if definition.picker then
+                    property.picker = definition.picker
+                end
+
+                if definition.range then
+                    property.min = definition.range[1]
+                    if type(definition.range[2]) == "string" then
+                        property.maxFrom = definition.range[2]
+                    else
+                        property.max = definition.range[2]
+                    end
+                end
 
                 if definition.options then
                     property.type = "Enum"

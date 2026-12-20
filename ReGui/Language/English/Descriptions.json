@@ -59,6 +59,8 @@
 			"setDisplayName": "Sets the name the editor shows for the class.",
 			"setParentable": "Sets whether instances of this class can be given a parent.",
 			"setPropertyOptions": "Limits a string property to a list of values: the editor shows a drop-down, and setting any other value throws.",
+			"setPropertyPicker": "Lets the editor pick the value of a string property from files: a button next to the text field, and a drop target. `kind` says what is picked; the editor knows \"video\" (a `.revideo` folder, or a video file that it converts first).",
+			"setPropertyRange": "Gives a number property a range: the editor shows a slider next to the number field. A value outside the range can still be typed and set.\nThe maximum can be the name of another number property of the class: the slider then goes up to that property's value on each widget.",
 			"super": "The class this class inherits from, for calling its hooks. Nil for a root class.",
 			"typename": "The type name of the class, like `ReGui.Label`.",
 			"uniqueKind": "Components of the same kind cannot share a parent.",
@@ -95,6 +97,12 @@
 			"loadWidgetDatabase": "Loads what the running mod lists in `ReGui/Widgets/Database/widgets.widgetdb`: its types and widget classes, and the descriptions in `ReGui/Language/English/Descriptions.json`. Call it once from the scripts of an addon, after ReGui is loaded.\nThe ReGui Editor does it by itself for every addon. A mod without a database loads nothing, and a second call does nothing.",
 			"meta": "Describes the types and functions of an addon, and makes the meta file for the language server.",
 			"type": "Like the global `type`, but returns the class name of an instance or an instance class instead of `\"table\"`.",
+			"update": {
+				"description": "Moves the videos on and draws the ones whose picture changed. The editor and the library's tool call it every frame; call it yourself when the library's tool is not part of the running game.",
+				"parameters": {
+					"deltaTime": "Seconds since the last call."
+				}
+			},
 			"widgetDatabase": "Reads the widget databases of mods."
 		}
 	},
@@ -205,8 +213,13 @@
 			"image": "Path of the picture, relative to the GUI image folders, like `gui_icon_popup_alert.png`.",
 			"imageGroup": "Group in the resource set, like `ItemIcons`.",
 			"imageName": "Picture in the group, like the uuid of an item.",
-			"imageResource": "Name of an image resource set, like `ItemIconsSetSurvival0`. Used with `imageGroup` and `imageName`.",
-			"onClick": "Called with the name of the image when it is clicked. The image then takes the mouse.",
+			"imageResource": "Name of an image resource set, like `ItemIconsSetSurvival0`. Used with `imageGroup` and `imageName`."
+		}
+	},
+	"ReGui.ImageBox": {
+		"description": "The base of the widgets that show a picture: it has the skin and the click, and the subclass says which picture.",
+		"members": {
+			"onClick": "Called with the name of the widget when it is clicked. The widget then takes the mouse.",
 			"skin": "MyGUI skin the picture is drawn with."
 		}
 	},
@@ -451,6 +464,35 @@
 	},
 	"ReGui.Vector2": {
 		"description": "A pair of numbers for 2D values, such as an anchor point."
+	},
+	"ReGui.VideoWidget": {
+		"description": "A widget that plays a video made by the video converter of the ReGui editor (File > Convert Video).",
+		"members": {
+			"cutOff": "How the soundtrack stops when the video pauses, ends or loops: `fade` lowers the volume, `immediate` stops it at once, `pitch` lowers the pitch (and the volume) like a record that slows down, `finish` lets the sound play to its end. `fade` and `pitch` last `fadeTime` seconds.",
+			"fadeTime": "How long a `fade` or `pitch` cut-off takes, in seconds.",
+			"frame": "The playhead as a frame number, from 0: the slider. It moves with `time`, and setting it jumps to that frame.",
+			"getDuration": "The length of the video in seconds; 0 when it could not be read.",
+			"getTime": "The seconds into the video.",
+			"isFinished": "Whether the video played to its end (a video that loops never does).",
+			"isPlaying": "Whether the video is playing.",
+			"lastFrame": "The number of the last frame of the video. It is the end of the `frame` slider; changing it does nothing.",
+			"loop": "Whether the video starts again when it ends.",
+			"memoryMode": "`window` loads only the sheets around the playhead early; `resident` loads each sheet when it is first shown and keeps it.",
+			"pause": "Pauses the video where it is.",
+			"pitch": "The pitch of the soundtrack as a factor on top of `speed`: 2 is an octave higher. The sound plays faster as it goes higher, so anything but 1 drifts away from the picture.",
+			"play": "Starts the video, or continues it. A video that ended starts again from the beginning.",
+			"playing": "Whether the video is playing. A video that is set to play starts at the first draw.",
+			"preloadTime": "How many seconds of video ahead of the playhead are loaded early, so showing a sheet does not stall. A busy video needs about two; more costs memory (a sheet is about 15 MB of texture at 720p).",
+			"seek": "Jumps to a time in the video, in seconds from the start (limited to the length of the video). The sound restarts there when the video is playing.",
+			"setOnEnded": "Sets the function that is called with the widget when the video ends. Nil removes it.",
+			"sound": "Whether the soundtrack plays with the picture (when the video has one and the game can play it).",
+			"source": "The video folder, like `$CONTENT_DATA/Videos/intro.revideo`. `$CONTENT_DATA` is the mod that builds the interface.",
+			"speed": "How fast it plays; 1 is normal speed.",
+			"stop": "Stops the video and goes back to the first picture.",
+			"time": "The playhead: seconds into the video. It follows the video while it plays; set it to jump to a time (limited to the length of the video).",
+			"videoTime": "The seconds into the video.",
+			"volume": "How loud the soundtrack is: 1 is as converted, 0 is silent, up to 2 is twice as loud. Needs a video converted with the editor of this version."
+		}
 	},
 	"ReGui.WidgetDatabase": {
 		"description": "The widget databases of mods: `ReGui/Widgets/Database/widgets.widgetdb` lists widget sets, and each set lists the scripts of its types and widget classes.",

@@ -36,6 +36,7 @@ dofile("$CONTENT_DATA/Scripts/Library/PropertyValues.lua")
 dofile("$CONTENT_DATA/Scripts/Library/UILayout.lua")
 dofile("$CONTENT_DATA/Scripts/Library/ReGuiInterface.lua")
 dofile("$CONTENT_DATA/Scripts/Library/LayoutLoader.lua")
+dofile("$CONTENT_DATA/Scripts/Library/VideoPlayer.lua")
 
 dofile("$CONTENT_DATA/Scripts/Meta/EditorMeta.lua")
 

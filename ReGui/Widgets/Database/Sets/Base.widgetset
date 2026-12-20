@@ -2,6 +2,7 @@
     "name": "Base",
     "widgetList": [
         "$CONTENT_DATA/Scripts/Widgets/GuiObject.lua",
+        "$CONTENT_DATA/Scripts/Widgets/ImageBox.lua",
         "$CONTENT_DATA/Scripts/Widgets/UIComponent.lua"
     ]
 }

@@ -27,6 +27,7 @@ local LIBRARY_SOURCES = {
     CONTENT .. "/Scripts/Library/Meta.lua",
     CONTENT .. "/Scripts/Library/GuiUtilities.lua",
     CONTENT .. "/Scripts/Library/LayoutLoader.lua",
+    CONTENT .. "/Scripts/Library/VideoPlayer.lua",
     CONTENT .. "/Scripts/Library/ReGuiInterface.lua",
     CONTENT .. "/Scripts/Meta/InstanceMeta.lua",
     CONTENT .. "/Scripts/Meta/EditorMeta.lua"

@@ -55,6 +55,10 @@ function ReGui.createGuiFromLayoutData(layout, source) end
 ---@return ReGui.ReGuiInterface
 function ReGui.createGuiFromLayout(path) end
 
+---Moves the videos on and draws the ones whose picture changed. The editor and the library's tool call it every frame; call it yourself when the library's tool is not part of the running game.
+---@param deltaTime number Seconds since the last call.
+function ReGui.update(deltaTime) end
+
 sm.regui = ReGui
 
 ---What an addon needs to describe its own types and functions. The functions of `sm.regui.metaGenerator` that do the work are not part of the API.
@@ -317,6 +321,18 @@ function InstanceClass:setChildrenAllowed(allowed) end
 ---@param options string[]
 function InstanceClass:setPropertyOptions(name, options) end
 
+---Lets the editor pick the value of a string property from files: a button next to the text field, and a drop target. `kind` says what is picked; the editor knows "video" (a `.revideo` folder, or a video file that it converts first).
+---@param name string
+---@param kind string
+function InstanceClass:setPropertyPicker(name, kind) end
+
+---Gives a number property a range: the editor shows a slider next to the number field. A value outside the range can still be typed and set.
+---The maximum can be the name of another number property of the class: the slider then goes up to that property's value on each widget.
+---@param name string
+---@param minimum number
+---@param maximum number|string
+function InstanceClass:setPropertyRange(name, minimum, maximum) end
+
 ---Whether instances of this class can have custom properties. A derived class inherits it from its base class. Defaults to true.
 ---@return boolean
 function InstanceClass:areCustomPropertiesAllowed() end
@@ -552,6 +568,9 @@ function InstanceShorthands:createUISizeConstraint() end
 ---@return ReGui.UITableLayout
 function InstanceShorthands:createUITableLayout() end
 
+---@return ReGui.VideoWidget
+function InstanceShorthands:createVideoWidget() end
+
 ---@return ReGui.Window
 function InstanceShorthands:createWindow() end
 
@@ -626,6 +645,9 @@ function InstanceClassShorthands:createUISizeConstraint() end
 
 ---@return ReGui.UITableLayout
 function InstanceClassShorthands:createUITableLayout() end
+
+---@return ReGui.VideoWidget
+function InstanceClassShorthands:createVideoWidget() end
 
 ---@return ReGui.Window
 function InstanceClassShorthands:createWindow() end
@@ -925,13 +947,11 @@ function ReGui_HyperTextLine:getCenterContent() end
 function ReGui_HyperTextLine:setCenterContent(value) end
 
 ---A widget that shows a picture.
----@class ReGui.Image : ReGui.GuiObject
+---@class ReGui.Image : ReGui.ImageBox
 ---@field image string Path of the picture, relative to the GUI image folders, like `gui_icon_popup_alert.png`.
 ---@field imageGroup string Group in the resource set, like `ItemIcons`.
 ---@field imageName string Picture in the group, like the uuid of an item.
 ---@field imageResource string Name of an image resource set, like `ItemIconsSetSurvival0`. Used with `imageGroup` and `imageName`.
----@field onClick string Called with the name of the image when it is clicked. The image then takes the mouse.
----@field skin string MyGUI skin the picture is drawn with.
 local ReGui_Image = {}
 
 ---@return string
@@ -958,17 +978,24 @@ function ReGui_Image:getImageResource() end
 ---@param value string
 function ReGui_Image:setImageResource(value) end
 
+---The base of the widgets that show a picture: it has the skin and the click, and the subclass says which picture.
+---Not creatable.
+---@class ReGui.ImageBox : ReGui.GuiObject
+---@field onClick string Called with the name of the widget when it is clicked. The widget then takes the mouse.
+---@field skin string MyGUI skin the picture is drawn with.
+local ReGui_ImageBox = {}
+
 ---@return string
-function ReGui_Image:getOnClick() end
+function ReGui_ImageBox:getOnClick() end
 
 ---@param value string
-function ReGui_Image:setOnClick(value) end
+function ReGui_ImageBox:setOnClick(value) end
 
 ---@return string
-function ReGui_Image:getSkin() end
+function ReGui_ImageBox:getSkin() end
 
 ---@param value string
-function ReGui_Image:setSkin(value) end
+function ReGui_ImageBox:setSkin(value) end
 
 ---A grid of the items of a container (`sm.container`). Items are dragged between boxes, and with shift they go to the drop container.
 ---@class ReGui.JsonContainerBox : ReGui.GuiObject
@@ -1519,6 +1546,140 @@ function ReGui_UITableLayout:getPadding() end
 
 ---@param value ReGui.UDim2
 function ReGui_UITableLayout:setPadding(value) end
+
+---A widget that plays a video made by the video converter of the ReGui editor (File > Convert Video).
+---@class ReGui.VideoWidget : ReGui.ImageBox
+---@field cutOff string How the soundtrack stops when the video pauses, ends or loops: `fade` lowers the volume, `immediate` stops it at once, `pitch` lowers the pitch (and the volume) like a record that slows down, `finish` lets the sound play to its end. `fade` and `pitch` last `fadeTime` seconds.
+---@field fadeTime number How long a `fade` or `pitch` cut-off takes, in seconds.
+---@field frame integer The playhead as a frame number, from 0: the slider. It moves with `time`, and setting it jumps to that frame.
+---@field lastFrame integer The number of the last frame of the video. It is the end of the `frame` slider; changing it does nothing.
+---@field loop boolean Whether the video starts again when it ends.
+---@field memoryMode string `window` loads only the sheets around the playhead early; `resident` loads each sheet when it is first shown and keeps it.
+---@field pitch number The pitch of the soundtrack as a factor on top of `speed`: 2 is an octave higher. The sound plays faster as it goes higher, so anything but 1 drifts away from the picture.
+---@field playing boolean Whether the video is playing. A video that is set to play starts at the first draw.
+---@field preloadTime number How many seconds of video ahead of the playhead are loaded early, so showing a sheet does not stall. A busy video needs about two; more costs memory (a sheet is about 15 MB of texture at 720p).
+---@field sound boolean Whether the soundtrack plays with the picture (when the video has one and the game can play it).
+---@field source string The video folder, like `$CONTENT_DATA/Videos/intro.revideo`. `$CONTENT_DATA` is the mod that builds the interface.
+---@field speed number How fast it plays; 1 is normal speed.
+---@field time number The playhead: seconds into the video. It follows the video while it plays; set it to jump to a time (limited to the length of the video).
+---@field volume number How loud the soundtrack is: 1 is as converted, 0 is silent, up to 2 is twice as loud. Needs a video converted with the editor of this version.
+---@field videoTime number The seconds into the video.
+local ReGui_VideoWidget = {}
+
+---@return string
+function ReGui_VideoWidget:getCutOff() end
+
+---@param value string
+function ReGui_VideoWidget:setCutOff(value) end
+
+---@return number
+function ReGui_VideoWidget:getFadeTime() end
+
+---@param value number
+function ReGui_VideoWidget:setFadeTime(value) end
+
+---@return integer
+function ReGui_VideoWidget:getFrame() end
+
+---@param value integer
+function ReGui_VideoWidget:setFrame(value) end
+
+---@return integer
+function ReGui_VideoWidget:getLastFrame() end
+
+---@param value integer
+function ReGui_VideoWidget:setLastFrame(value) end
+
+---@return boolean
+function ReGui_VideoWidget:getLoop() end
+
+---@param value boolean
+function ReGui_VideoWidget:setLoop(value) end
+
+---@return string
+function ReGui_VideoWidget:getMemoryMode() end
+
+---@param value string
+function ReGui_VideoWidget:setMemoryMode(value) end
+
+---@return number
+function ReGui_VideoWidget:getPitch() end
+
+---@param value number
+function ReGui_VideoWidget:setPitch(value) end
+
+---@return boolean
+function ReGui_VideoWidget:getPlaying() end
+
+---@param value boolean
+function ReGui_VideoWidget:setPlaying(value) end
+
+---@return number
+function ReGui_VideoWidget:getPreloadTime() end
+
+---@param value number
+function ReGui_VideoWidget:setPreloadTime(value) end
+
+---@return boolean
+function ReGui_VideoWidget:getSound() end
+
+---@param value boolean
+function ReGui_VideoWidget:setSound(value) end
+
+---@return string
+function ReGui_VideoWidget:getSource() end
+
+---@param value string
+function ReGui_VideoWidget:setSource(value) end
+
+---@return number
+function ReGui_VideoWidget:getSpeed() end
+
+---@param value number
+function ReGui_VideoWidget:setSpeed(value) end
+
+---@return number
+function ReGui_VideoWidget:getTime() end
+
+---@param value number
+function ReGui_VideoWidget:setTime(value) end
+
+---@return number
+function ReGui_VideoWidget:getVolume() end
+
+---@param value number
+function ReGui_VideoWidget:setVolume(value) end
+
+---The length of the video in seconds; 0 when it could not be read.
+---@return number
+function ReGui_VideoWidget:getDuration() end
+
+---The seconds into the video.
+---@return number
+function ReGui_VideoWidget:getTime() end
+
+---Whether the video played to its end (a video that loops never does).
+---@return boolean
+function ReGui_VideoWidget:isFinished() end
+
+---Whether the video is playing.
+---@return boolean
+function ReGui_VideoWidget:isPlaying() end
+
+---Pauses the video where it is.
+function ReGui_VideoWidget:pause() end
+
+---Starts the video, or continues it. A video that ended starts again from the beginning.
+function ReGui_VideoWidget:play() end
+
+---Jumps to a time in the video, in seconds from the start (limited to the length of the video). The sound restarts there when the video is playing.
+function ReGui_VideoWidget:seek() end
+
+---Sets the function that is called with the widget when the video ends. Nil removes it.
+function ReGui_VideoWidget:setOnEnded() end
+
+---Stops the video and goes back to the first picture.
+function ReGui_VideoWidget:stop() end
 
 ---A window with a caption bar that can be dragged and resized. Its children go inside the window.
 ---@class ReGui.Window : ReGui.Label
