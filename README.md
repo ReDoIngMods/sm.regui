@@ -36,8 +36,7 @@ sm.regui (or simply just call it *ReGui*) is a GUI library built on top of JsonG
 
 - [ ] Advanced Widgets
     - [x] VideoWidget (inherits: `ImageBox`): plays `.revideo` folders made by the ReGui Editor (`File > Convert Video`), with a soundtrack, seeking, speed, pitch and loop
-    - [ ] RichTextBox* (inherits: `TextBox`)
-    - [ ] RichEditBox* (inherits: `EditBox`)
+    - [ ] MDTextBox (inherits: `TextBox`)
     - [ ] TextEditorBox (inherits: `EditBox`)
 
 - [x] UI Components
